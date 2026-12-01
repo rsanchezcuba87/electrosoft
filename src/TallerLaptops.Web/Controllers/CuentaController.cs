@@ -18,7 +18,12 @@ public class CuentaController(
     [AllowAnonymous]
     public async Task<IActionResult> Login(string? returnUrl)
     {
-        if (!await usuarios.Users.AnyAsync()) return RedirectToAction(nameof(PrimerUsuario));
+        if (!await usuarios.Users.AnyAsync())
+        {
+            // Sin usuarios: la cuenta inicial solo se crea desde la computadora del taller.
+            if (EsPeticionLocal()) return RedirectToAction(nameof(PrimerUsuario));
+            ViewBag.SistemaSinConfigurar = true;
+        }
         if (User.Identity?.IsAuthenticated == true) return RedirectToAction("Index", "Home");
 
         return View(new LoginViewModel { ReturnUrl = returnUrl });
@@ -54,11 +59,16 @@ public class CuentaController(
         return View(modelo);
     }
 
-    /// <summary>Solo funciona mientras no existe ningún usuario: crea la cuenta del dueño.</summary>
+    /// <summary>
+    /// Crea la cuenta del dueño. Solo funciona mientras no existe ningún usuario
+    /// y solo desde la propia computadora del taller (nunca desde otra PC de la red).
+    /// Después, las cuentas nuevas solo las crea un dueño desde Usuarios.
+    /// </summary>
     [AllowAnonymous]
     public async Task<IActionResult> PrimerUsuario()
     {
         if (await usuarios.Users.AnyAsync()) return RedirectToAction(nameof(Login));
+        if (!EsPeticionLocal()) return RechazarPrimerUsuarioRemoto();
         return View(new NuevoUsuarioViewModel { Rol = Rol.Dueno });
     }
 
@@ -67,6 +77,7 @@ public class CuentaController(
     public async Task<IActionResult> PrimerUsuario(NuevoUsuarioViewModel modelo)
     {
         if (await usuarios.Users.AnyAsync()) return RedirectToAction(nameof(Login));
+        if (!EsPeticionLocal()) return RechazarPrimerUsuarioRemoto();
         if (!ModelState.IsValid) return View(modelo);
 
         var usuario = new Usuario
@@ -100,6 +111,16 @@ public class CuentaController(
 
     [AllowAnonymous]
     public IActionResult AccesoDenegado() => View();
+
+    private bool EsPeticionLocal() =>
+        RedLocal.EsLocal(HttpContext.Connection.RemoteIpAddress, HttpContext.Connection.LocalIpAddress);
+
+    private IActionResult RechazarPrimerUsuarioRemoto()
+    {
+        auditoria.Alerta("Intento de crear la cuenta inicial desde otra computadora",
+            $"IP {HttpContext.Connection.RemoteIpAddress}");
+        return RedirectToAction(nameof(Login));
+    }
 
     public IActionResult CambiarPassword() => View(new CambiarPasswordViewModel());
 

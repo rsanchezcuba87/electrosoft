@@ -7,6 +7,14 @@
 <h1 class="h4 fw-bold mb-1">Iniciar sesión</h1>
 <p class="text-secondary mb-4">Entra con tu usuario del taller.</p>
 
+@if (ViewBag.SistemaSinConfigurar == true)
+{
+    <div class="alert alert-warning small">
+        <strong>El sistema todavía no tiene usuarios.</strong>
+        La primera cuenta (la del dueño) solo se puede crear desde la computadora del taller donde está instalado Electrosoft.
+    </div>
+}
+
 <form asp-action="Login" method="post">
     <input type="hidden" asp-for="ReturnUrl" />
     <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small" role="alert"></div>
