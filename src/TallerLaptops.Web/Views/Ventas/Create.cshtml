@@ -1,0 +1,98 @@
+@model Venta
+@{
+    ViewData["Title"] = "Nueva venta";
+    var precios = (Dictionary<int, decimal>)ViewBag.PreciosSugeridos;
+}
+
+<h1 class="h3 mb-3">Registrar venta</h1>
+
+@if (precios.Count == 0)
+{
+    <div class="alert alert-warning">
+        No hay laptops disponibles para vender. Marque una laptop del
+        <a asp-controller="Laptops" asp-action="Index">inventario</a> como disponible.
+    </div>
+}
+
+<div class="card">
+    <div class="card-body">
+        <form asp-action="Create" method="post">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <div class="row g-3">
+                <div class="col-12">
+                    <label asp-for="LaptopId" class="form-label"></label>
+                    <select asp-for="LaptopId" asp-items="ViewBag.Laptops" class="form-select">
+                        <option value="0">— Seleccione una laptop disponible —</option>
+                    </select>
+                    <span asp-validation-for="LaptopId" class="text-danger small"></span>
+                </div>
+
+                <div class="col-md-6">
+                    <label asp-for="ClienteNombre" class="form-label"></label>
+                    <input asp-for="ClienteNombre" class="form-control" />
+                    <span asp-validation-for="ClienteNombre" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="ClienteTelefono" class="form-label"></label>
+                    <input asp-for="ClienteTelefono" class="form-control" />
+                    <span asp-validation-for="ClienteTelefono" class="text-danger small"></span>
+                </div>
+
+                <div class="col-md-3">
+                    <label asp-for="Fecha" class="form-label"></label>
+                    <input asp-for="Fecha" class="form-control" />
+                    <span asp-validation-for="Fecha" class="text-danger small"></span>
+                </div>
+                <div class="col-md-3">
+                    <label asp-for="PrecioVenta" class="form-label"></label>
+                    <div class="input-group">
+                        <span class="input-group-text">$</span>
+                        <input asp-for="PrecioVenta" type="number" step="0.01" min="0" class="form-control" />
+                    </div>
+                    <span asp-validation-for="PrecioVenta" class="text-danger small"></span>
+                </div>
+                <div class="col-md-3">
+                    <label asp-for="GarantiaDias" class="form-label"></label>
+                    <select asp-for="GarantiaDias" class="form-select">
+                        <option value="0">Sin garantía</option>
+                        <option value="30">30 días</option>
+                        <option value="60">60 días</option>
+                        <option value="90">90 días</option>
+                        <option value="180">6 meses</option>
+                        <option value="365">1 año</option>
+                    </select>
+                    <span asp-validation-for="GarantiaDias" class="text-danger small"></span>
+                </div>
+                <div class="col-md-3">
+                    <label asp-for="MetodoPago" class="form-label"></label>
+                    <select asp-for="MetodoPago" class="form-select">
+                        <option>Efectivo</option>
+                        <option>Transferencia</option>
+                        <option>Tarjeta</option>
+                    </select>
+                </div>
+
+                <div class="col-12">
+                    <label asp-for="Notas" class="form-label"></label>
+                    <input asp-for="Notas" class="form-control" placeholder="Accesorios entregados, acuerdos con el cliente..." />
+                </div>
+            </div>
+            <div class="mt-4 d-flex gap-2">
+                <button type="submit" class="btn btn-primary">Registrar venta</button>
+                <a asp-action="Index" class="btn btn-outline-secondary">Cancelar</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        // Al elegir una laptop se completa el precio con el precio sugerido.
+        const precios = @Json.Serialize(precios);
+        document.getElementById('LaptopId').addEventListener('change', e => {
+            const precio = precios[e.target.value];
+            if (precio !== undefined) document.getElementById('PrecioVenta').value = precio.toFixed(2);
+        });
+    </script>
+}

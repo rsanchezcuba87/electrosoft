@@ -1,0 +1,84 @@
+@model List<GarantiaFila>
+@{
+    ViewData["Title"] = "Garantías";
+    var estado = ViewBag.Estado as EstadoGarantia?;
+    var conteos = (Dictionary<EstadoGarantia, int>)ViewBag.Conteos;
+    int Conteo(EstadoGarantia e) => conteos.GetValueOrDefault(e);
+}
+
+<h1 class="h3 mb-3">Garantías</h1>
+<p class="text-secondary">
+    Garantías de laptops vendidas y de servicios de reparación entregados.
+    Se marcan <span class="badge text-bg-warning">Por vencer</span> cuando faltan @GarantiaHelper.DiasAviso días o menos.
+</p>
+
+<ul class="nav nav-pills mb-3">
+    <li class="nav-item">
+        <a class="nav-link @(estado is null ? "active" : "")" asp-action="Index">Todas (@conteos.Values.Sum())</a>
+    </li>
+    @foreach (var e in Enum.GetValues<EstadoGarantia>())
+    {
+        <li class="nav-item">
+            <a class="nav-link @(estado == e ? "active" : "")" asp-action="Index" asp-route-estado="@e">@Ui.Texto(e) (@Conteo(e))</a>
+        </li>
+    }
+</ul>
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
+                <tr>
+                    <th>Tipo</th>
+                    <th>Cliente</th>
+                    <th>Equipo</th>
+                    <th>Desde</th>
+                    <th>Hasta</th>
+                    <th>Estado</th>
+                    <th class="num">Reclamos</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Count == 0)
+                {
+                    <tr><td colspan="8" class="text-center text-secondary py-4">No hay garantías en esta categoría.</td></tr>
+                }
+                @foreach (var g in Model)
+                {
+                    <tr>
+                        <td><span class="badge @(g.Tipo == "Venta" ? "text-bg-dark" : "text-bg-light border")">@g.Tipo</span></td>
+                        <td>
+                            @g.Cliente
+                            @if (g.Telefono is not null)
+                            {
+                                <div class="small text-secondary">@g.Telefono</div>
+                            }
+                        </td>
+                        <td>@g.Equipo</td>
+                        <td>@Ui.Fecha(g.Inicio)</td>
+                        <td>@Ui.Fecha(g.Fin) <span class="small text-secondary">(@g.Dias d)</span></td>
+                        <td>
+                            <span class="badge @Ui.Badge(g.Estado)">@Ui.Texto(g.Estado)</span>
+                            @if (g.Estado != EstadoGarantia.Vencida)
+                            {
+                                <div class="small text-secondary">@(g.DiasRestantes == 0 ? "vence hoy" : $"{g.DiasRestantes} días")</div>
+                            }
+                        </td>
+                        <td class="num">@(g.Tipo == "Venta" ? g.Reclamos.ToString() : "—")</td>
+                        <td class="text-end">
+                            @if (g.Tipo == "Venta")
+                            {
+                                <a asp-controller="Ventas" asp-action="Details" asp-route-id="@g.Id" class="btn btn-sm btn-outline-primary">Ver</a>
+                            }
+                            else
+                            {
+                                <a asp-controller="Servicios" asp-action="Edit" asp-route-id="@g.Id" class="btn btn-sm btn-outline-primary">Ver</a>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

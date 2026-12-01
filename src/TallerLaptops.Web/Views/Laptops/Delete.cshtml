@@ -1,0 +1,20 @@
+@model Laptop
+@{
+    ViewData["Title"] = "Eliminar laptop";
+}
+
+<h1 class="h3 mb-3">Eliminar laptop</h1>
+
+<div class="card">
+    <div class="card-body">
+        <p>¿Seguro que desea eliminar <strong>@Model.Descripcion</strong> (@(Model.NumeroSerie ?? "sin serie"))?</p>
+        <p class="text-secondary">
+            También se eliminarán sus @Model.Reparaciones.Count reparaciones registradas.
+            Costo total: @Ui.Moneda(Model.CostoTotal).
+        </p>
+        <form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="d-flex gap-2">
+            <button type="submit" class="btn btn-danger">Sí, eliminar</button>
+            <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-outline-secondary">Cancelar</a>
+        </form>
+    </div>
+</div>

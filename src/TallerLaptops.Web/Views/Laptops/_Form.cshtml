@@ -1,0 +1,88 @@
+@model Laptop
+
+<div asp-validation-summary="ModelOnly" class="text-danger"></div>
+<div class="row g-3">
+    <div class="col-md-4">
+        <label asp-for="Marca" class="form-label"></label>
+        <input asp-for="Marca" class="form-control" list="marcas" />
+        <datalist id="marcas">
+            <option value="Dell"></option><option value="HP"></option><option value="Lenovo"></option>
+            <option value="Asus"></option><option value="Acer"></option><option value="Apple"></option>
+            <option value="Toshiba"></option><option value="MSI"></option>
+        </datalist>
+        <span asp-validation-for="Marca" class="text-danger small"></span>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="Modelo" class="form-label"></label>
+        <input asp-for="Modelo" class="form-control" />
+        <span asp-validation-for="Modelo" class="text-danger small"></span>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="NumeroSerie" class="form-label"></label>
+        <input asp-for="NumeroSerie" class="form-control" />
+        <span asp-validation-for="NumeroSerie" class="text-danger small"></span>
+    </div>
+
+    <div class="col-md-4">
+        <label asp-for="Procesador" class="form-label"></label>
+        <input asp-for="Procesador" class="form-control" placeholder="Intel Core i5-8250U" />
+        <span asp-validation-for="Procesador" class="text-danger small"></span>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="RamGb" class="form-label"></label>
+        <input asp-for="RamGb" class="form-control" />
+        <span asp-validation-for="RamGb" class="text-danger small"></span>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="Almacenamiento" class="form-label"></label>
+        <input asp-for="Almacenamiento" class="form-control" placeholder="256 GB SSD" />
+        <span asp-validation-for="Almacenamiento" class="text-danger small"></span>
+    </div>
+
+    <div class="col-md-3">
+        <label asp-for="FechaCompra" class="form-label"></label>
+        <input asp-for="FechaCompra" class="form-control" />
+        <span asp-validation-for="FechaCompra" class="text-danger small"></span>
+    </div>
+    <div class="col-md-3">
+        <label asp-for="PrecioCompra" class="form-label"></label>
+        <div class="input-group">
+            <span class="input-group-text">$</span>
+            <input asp-for="PrecioCompra" type="number" step="0.01" min="0" class="form-control" />
+        </div>
+        <span asp-validation-for="PrecioCompra" class="text-danger small"></span>
+    </div>
+    <div class="col-md-3">
+        <label asp-for="PrecioVentaSugerido" class="form-label"></label>
+        <div class="input-group">
+            <span class="input-group-text">$</span>
+            <input asp-for="PrecioVentaSugerido" type="number" step="0.01" min="0" class="form-control" />
+        </div>
+        <span asp-validation-for="PrecioVentaSugerido" class="text-danger small"></span>
+    </div>
+    <div class="col-md-3">
+        <label asp-for="Estado" class="form-label"></label>
+        @if (Model.Estado == EstadoLaptop.Vendida)
+        {
+            <input class="form-control" value="Vendida" disabled />
+            <input type="hidden" asp-for="Estado" />
+        }
+        else
+        {
+            <select asp-for="Estado" class="form-select">
+                <option value="@EstadoLaptop.EnReparacion">@Ui.Texto(EstadoLaptop.EnReparacion)</option>
+                <option value="@EstadoLaptop.Disponible">@Ui.Texto(EstadoLaptop.Disponible)</option>
+            </select>
+        }
+        <span asp-validation-for="Estado" class="text-danger small"></span>
+    </div>
+
+    <div class="col-md-4">
+        <label asp-for="Proveedor" class="form-label">Comprada a (proveedor)</label>
+        <input asp-for="Proveedor" class="form-control" />
+    </div>
+    <div class="col-md-8">
+        <label asp-for="Notas" class="form-label"></label>
+        <input asp-for="Notas" class="form-control" placeholder="Estado estético, detalles, accesorios incluidos..." />
+    </div>
+</div>

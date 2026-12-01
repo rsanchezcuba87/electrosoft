@@ -1,0 +1,143 @@
+@model Laptop
+@{
+    ViewData["Title"] = Model.Descripcion;
+}
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-action="Index">Inventario</a></li>
+        <li class="breadcrumb-item active" aria-current="page">@Model.Descripcion</li>
+    </ol>
+</nav>
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h1 class="h3 mb-0">
+        @Model.Descripcion
+        <span class="badge @Ui.Badge(Model.Estado) fs-6 align-middle">@Ui.Texto(Model.Estado)</span>
+    </h1>
+    <div class="d-flex gap-2">
+        @if (Model.Estado == EstadoLaptop.EnReparacion)
+        {
+            <form asp-action="MarcarDisponible" asp-route-id="@Model.Id" method="post">
+                <button class="btn btn-success">Marcar como disponible</button>
+            </form>
+        }
+        @if (Model.Estado == EstadoLaptop.Disponible)
+        {
+            <a asp-controller="Ventas" asp-action="Create" asp-route-laptopId="@Model.Id" class="btn btn-success">Vender</a>
+        }
+        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-primary">Editar</a>
+        @if (Model.Venta is null)
+        {
+            <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-outline-danger">Eliminar</a>
+        }
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-header bg-white fw-semibold">Datos del equipo</div>
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-5">Número de serie</dt><dd class="col-sm-7">@(Model.NumeroSerie ?? "—")</dd>
+                    <dt class="col-sm-5">Procesador</dt><dd class="col-sm-7">@(Model.Procesador ?? "—")</dd>
+                    <dt class="col-sm-5">RAM</dt><dd class="col-sm-7">@(Model.RamGb is { } ram ? $"{ram} GB" : "—")</dd>
+                    <dt class="col-sm-5">Almacenamiento</dt><dd class="col-sm-7">@(Model.Almacenamiento ?? "—")</dd>
+                    <dt class="col-sm-5">Fecha de compra</dt><dd class="col-sm-7">@Ui.Fecha(Model.FechaCompra) <span class="text-secondary">(@Model.DiasEnInventario(DateTime.Today) días)</span></dd>
+                    <dt class="col-sm-5">Proveedor</dt><dd class="col-sm-7">@(Model.Proveedor ?? "—")</dd>
+                    <dt class="col-sm-5">Notas</dt><dd class="col-sm-7 mb-0">@(Model.Notas ?? "—")</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-header bg-white fw-semibold">Costos y ganancia</div>
+            <div class="card-body">
+                <table class="table table-sm">
+                    <tr><td>Precio de compra</td><td class="num">@Ui.Moneda(Model.PrecioCompra)</td></tr>
+                    <tr><td>Reparaciones (@Model.Reparaciones.Count)</td><td class="num">@Ui.Moneda(Model.CostoReparaciones)</td></tr>
+                    <tr class="fw-semibold"><td>Costo total</td><td class="num">@Ui.Moneda(Model.CostoTotal)</td></tr>
+                    @if (Model.Venta is { } venta)
+                    {
+                        var reclamos = venta.Reclamos.Sum(r => r.CostoAtencion);
+                        var ganancia = venta.PrecioVenta - Model.CostoTotal - reclamos;
+                        <tr><td>Precio de venta</td><td class="num">@Ui.Moneda(venta.PrecioVenta)</td></tr>
+                        @if (reclamos > 0)
+                        {
+                            <tr><td>Costos de garantía</td><td class="num">-@Ui.Moneda(reclamos)</td></tr>
+                        }
+                        <tr class="fw-semibold"><td>Ganancia real</td><td class="num @Ui.ClaseGanancia(ganancia)">@Ui.Moneda(ganancia)</td></tr>
+                    }
+                    else
+                    {
+                        <tr><td>Precio sugerido</td><td class="num">@Ui.Moneda(Model.PrecioVentaSugerido)</td></tr>
+                        <tr class="fw-semibold"><td>Ganancia estimada</td><td class="num @Ui.ClaseGanancia(Model.GananciaEstimada)">@Ui.Moneda(Model.GananciaEstimada)</td></tr>
+                    }
+                </table>
+                @if (Model.Venta is { } v)
+                {
+                    <p class="mb-0">
+                        Vendida a <strong>@v.ClienteNombre</strong> el @Ui.Fecha(v.Fecha).
+                        <a asp-controller="Ventas" asp-action="Details" asp-route-id="@v.Id">Ver venta y garantía →</a>
+                    </p>
+                }
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header bg-white fw-semibold">Reparaciones realizadas</div>
+            <div class="table-responsive">
+                <table class="table align-middle">
+                    <thead>
+                        <tr><th>Fecha</th><th>Descripción</th><th class="num">Costo</th><th></th></tr>
+                    </thead>
+                    <tbody>
+                        @if (Model.Reparaciones.Count == 0)
+                        {
+                            <tr><td colspan="4" class="text-secondary">Sin reparaciones registradas.</td></tr>
+                        }
+                        @foreach (var rep in Model.Reparaciones.OrderBy(r => r.Fecha))
+                        {
+                            <tr>
+                                <td>@Ui.Fecha(rep.Fecha)</td>
+                                <td>@rep.Descripcion</td>
+                                <td class="num">@Ui.Moneda(rep.Costo)</td>
+                                <td class="text-end">
+                                    <form asp-action="EliminarReparacion" asp-route-id="@rep.Id" method="post"
+                                          onsubmit="return confirm('¿Eliminar esta reparación?');">
+                                        <button class="btn btn-sm btn-link text-danger">Eliminar</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            <div class="card-body border-top">
+                <form asp-action="AgregarReparacion" method="post" class="row g-2 align-items-end">
+                    <input type="hidden" name="laptopId" value="@Model.Id" />
+                    <div class="col-md-2">
+                        <label class="form-label small" for="fecha">Fecha</label>
+                        <input type="date" id="fecha" name="fecha" value="@DateTime.Today.ToString("yyyy-MM-dd")" class="form-control" />
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label small" for="descripcion">Descripción</label>
+                        <input id="descripcion" name="descripcion" class="form-control" placeholder="Cambio de batería, pantalla, teclado..." required maxlength="200" />
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label small" for="costo">Costo</label>
+                        <input type="number" id="costo" name="costo" step="0.01" min="0" class="form-control" required />
+                    </div>
+                    <div class="col-md-2">
+                        <button class="btn btn-outline-primary w-100">+ Agregar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

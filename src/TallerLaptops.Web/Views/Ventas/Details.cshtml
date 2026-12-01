@@ -1,0 +1,143 @@
+@model Venta
+@{
+    ViewData["Title"] = "Venta #" + Model.Id;
+    var hoy = DateTime.Today;
+    var estado = GarantiaHelper.Estado(Model.Fecha, Model.GarantiaDias, hoy);
+    var costoReclamos = Model.Reclamos.Sum(r => r.CostoAtencion);
+}
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-action="Index">Ventas</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Venta #@Model.Id</li>
+    </ol>
+</nav>
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h1 class="h3 mb-0">Venta #@Model.Id · @Model.Laptop.Descripcion</h1>
+    <form asp-action="Anular" asp-route-id="@Model.Id" method="post"
+          onsubmit="return confirm('¿Anular esta venta? La laptop volverá al inventario como disponible.');">
+        <button class="btn btn-outline-danger">Anular venta (devolución)</button>
+    </form>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-header bg-white fw-semibold">Cliente y venta</div>
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-5">Cliente</dt><dd class="col-sm-7">@Model.ClienteNombre</dd>
+                    <dt class="col-sm-5">Teléfono</dt><dd class="col-sm-7">@(Model.ClienteTelefono ?? "—")</dd>
+                    <dt class="col-sm-5">Fecha</dt><dd class="col-sm-7">@Ui.Fecha(Model.Fecha)</dd>
+                    <dt class="col-sm-5">Método de pago</dt><dd class="col-sm-7">@(Model.MetodoPago ?? "—")</dd>
+                    <dt class="col-sm-5">Laptop</dt>
+                    <dd class="col-sm-7">
+                        <a asp-controller="Laptops" asp-action="Details" asp-route-id="@Model.LaptopId">@Model.Laptop.Descripcion</a>
+                        <div class="small text-secondary">@(Model.Laptop.NumeroSerie ?? "sin serie")</div>
+                    </dd>
+                    <dt class="col-sm-5">Notas</dt><dd class="col-sm-7 mb-0">@(Model.Notas ?? "—")</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="card h-100">
+            <div class="card-header bg-white fw-semibold">Ganancia</div>
+            <div class="card-body">
+                <table class="table table-sm">
+                    <tr><td>Precio de venta</td><td class="num">@Ui.Moneda(Model.PrecioVenta)</td></tr>
+                    <tr><td>Precio de compra</td><td class="num">-@Ui.Moneda(Model.Laptop.PrecioCompra)</td></tr>
+                    <tr><td>Reparaciones</td><td class="num">-@Ui.Moneda(Model.Laptop.CostoReparaciones)</td></tr>
+                    <tr><td>Costos de garantía</td><td class="num">-@Ui.Moneda(costoReclamos)</td></tr>
+                    <tr class="fw-semibold">
+                        <td>Ganancia neta</td>
+                        <td class="num @Ui.ClaseGanancia(Model.Ganancia)">
+                            @Ui.Moneda(Model.Ganancia)
+                            <span class="small text-secondary fw-normal">(@CalculadoraGanancias.MargenPorcentaje(Model.Ganancia, Model.PrecioVenta) %)</span>
+                        </td>
+                    </tr>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header bg-white fw-semibold d-flex flex-wrap justify-content-between gap-2">
+                <span>Garantía</span>
+                @if (Model.GarantiaDias > 0)
+                {
+                    <span>
+                        @Model.GarantiaDias días · hasta @Ui.Fecha(Model.FechaFinGarantia)
+                        <span class="badge @Ui.Badge(estado)">@Ui.Texto(estado)</span>
+                        @if (estado != EstadoGarantia.Vencida)
+                        {
+                            <span class="text-secondary small">(@GarantiaHelper.DiasRestantes(Model.Fecha, Model.GarantiaDias, hoy) días restantes)</span>
+                        }
+                    </span>
+                }
+                else
+                {
+                    <span class="text-secondary">Vendida sin garantía</span>
+                }
+            </div>
+            <div class="table-responsive">
+                <table class="table align-middle">
+                    <thead>
+                        <tr><th>Fecha</th><th>Reclamo</th><th class="num">Costo</th><th>Estado</th><th></th></tr>
+                    </thead>
+                    <tbody>
+                        @if (Model.Reclamos.Count == 0)
+                        {
+                            <tr><td colspan="5" class="text-secondary">Sin reclamos de garantía.</td></tr>
+                        }
+                        @foreach (var r in Model.Reclamos.OrderBy(r => r.Fecha))
+                        {
+                            <tr>
+                                <td>@Ui.Fecha(r.Fecha)</td>
+                                <td>@r.Descripcion</td>
+                                <td class="num">@Ui.Moneda(r.CostoAtencion)</td>
+                                <td>
+                                    <span class="badge @(r.Resuelto ? "text-bg-success" : "text-bg-warning")">@(r.Resuelto ? "Resuelto" : "Pendiente")</span>
+                                </td>
+                                <td class="text-end">
+                                    @if (!r.Resuelto)
+                                    {
+                                        <form asp-action="ResolverReclamo" asp-route-id="@r.Id" method="post">
+                                            <button class="btn btn-sm btn-outline-success">Marcar resuelto</button>
+                                        </form>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            @if (Model.GarantiaDias > 0)
+            {
+                <div class="card-body border-top">
+                    @if (estado == EstadoGarantia.Vencida)
+                    {
+                        <p class="small text-danger mb-2">La garantía está vencida. Puede registrar el reclamo igualmente si decide atenderlo.</p>
+                    }
+                    <form asp-action="AgregarReclamo" method="post" class="row g-2 align-items-end">
+                        <input type="hidden" name="ventaId" value="@Model.Id" />
+                        <div class="col-md-7">
+                            <label class="form-label small" for="descripcion">Problema reportado</label>
+                            <input id="descripcion" name="descripcion" class="form-control" required maxlength="300" />
+                        </div>
+                        <div class="col-md-3">
+                            <label class="form-label small" for="costoAtencion">Costo de atención</label>
+                            <input type="number" id="costoAtencion" name="costoAtencion" step="0.01" min="0" value="0" class="form-control" required />
+                        </div>
+                        <div class="col-md-2">
+                            <button class="btn btn-outline-primary w-100">+ Reclamo</button>
+                        </div>
+                    </form>
+                </div>
+            }
+        </div>
+    </div>
+</div>

@@ -1,0 +1,78 @@
+@model List<Laptop>
+@{
+    ViewData["Title"] = "Inventario";
+    var estado = ViewBag.Estado as EstadoLaptop?;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">Inventario de laptops</h1>
+    <a asp-action="Create" class="btn btn-primary">+ Registrar compra</a>
+</div>
+
+<form method="get" class="row g-2 mb-3">
+    <div class="col-md-6">
+        <input type="search" name="buscar" value="@ViewBag.Buscar" class="form-control" placeholder="Buscar por marca, modelo, serie o procesador" aria-label="Buscar" />
+    </div>
+    <div class="col-md-3">
+        <select name="estado" class="form-select" aria-label="Estado">
+            <option value="">Todos los estados</option>
+            @foreach (var e in Enum.GetValues<EstadoLaptop>())
+            {
+                <option value="@e" selected="@(estado == e)">@Ui.Texto(e)</option>
+            }
+        </select>
+    </div>
+    <div class="col-md-3 d-flex gap-2">
+        <button class="btn btn-outline-primary flex-fill">Filtrar</button>
+        <a asp-action="Index" class="btn btn-outline-secondary">Limpiar</a>
+    </div>
+</form>
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
+                <tr>
+                    <th>Laptop</th>
+                    <th>Especificaciones</th>
+                    <th>Comprada</th>
+                    <th class="num">Costo total</th>
+                    <th class="num">Precio sugerido</th>
+                    <th class="num">Ganancia est.</th>
+                    <th>Estado</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Count == 0)
+                {
+                    <tr><td colspan="7" class="text-center text-secondary py-4">No hay laptops que coincidan con el filtro.</td></tr>
+                }
+                @foreach (var l in Model)
+                {
+                    <tr>
+                        <td>
+                            <a asp-action="Details" asp-route-id="@l.Id" class="fw-semibold">@l.Descripcion</a>
+                            <div class="small text-secondary">@(l.NumeroSerie ?? "sin serie")</div>
+                        </td>
+                        <td class="small">
+                            @l.Procesador<br />
+                            @(l.RamGb is { } ram ? $"{ram} GB RAM" : "") @(l.Almacenamiento is { } a ? $"· {a}" : "")
+                        </td>
+                        <td>@Ui.Fecha(l.FechaCompra)</td>
+                        <td class="num">
+                            @Ui.Moneda(l.CostoTotal)
+                            @if (l.CostoReparaciones > 0)
+                            {
+                                <div class="small text-secondary">incl. @Ui.Moneda(l.CostoReparaciones) reparac.</div>
+                            }
+                        </td>
+                        <td class="num">@Ui.Moneda(l.PrecioVentaSugerido)</td>
+                        <td class="num @Ui.ClaseGanancia(l.GananciaEstimada)">@Ui.Moneda(l.GananciaEstimada)</td>
+                        <td><span class="badge @Ui.Badge(l.Estado)">@Ui.Texto(l.Estado)</span></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+<p class="small text-secondary mt-2">@Model.Count laptops · costo total @Ui.Moneda(Model.Sum(l => l.CostoTotal))</p>

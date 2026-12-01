@@ -1,0 +1,178 @@
+﻿@model DashboardViewModel
+@{
+    ViewData["Title"] = "Dashboard";
+    var r = Model.ResumenMes;
+    var meses = Enumerable.Range(1, 12)
+        .Select(m => (m, System.Globalization.CultureInfo.GetCultureInfo("es-MX").DateTimeFormat.GetMonthName(m)));
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h1 class="h3 mb-0">Dashboard · @r.NombreMes</h1>
+    <form method="get" class="d-flex gap-2">
+        <select name="mes" class="form-select form-select-sm" aria-label="Mes">
+            @foreach (var (num, nombre) in meses)
+            {
+                <option value="@num" selected="@(num == Model.Mes)">@nombre</option>
+            }
+        </select>
+        <input type="number" name="anio" value="@Model.Anio" min="2000" max="2100" class="form-control form-control-sm" style="width:6rem" aria-label="Año" />
+        <button class="btn btn-sm btn-primary">Ver</button>
+    </form>
+</div>
+
+<h2 class="h6 text-secondary mb-2">Resultados del mes</h2>
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+        <div class="card kpi h-100"><div class="card-body">
+            <div class="kpi-label">Ganancia total</div>
+            <div class="kpi-value @Ui.ClaseGanancia(r.GananciaTotal)">@Ui.Moneda(r.GananciaTotal)</div>
+            <div class="small text-secondary">Margen @r.Margen %</div>
+        </div></div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card kpi h-100"><div class="card-body">
+            <div class="kpi-label">Ingresos</div>
+            <div class="kpi-value">@Ui.Moneda(r.IngresosTotales)</div>
+            <div class="small text-secondary">Ventas + servicios</div>
+        </div></div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card kpi h-100"><div class="card-body">
+            <div class="kpi-label">Laptops vendidas</div>
+            <div class="kpi-value">@r.CantidadVentas</div>
+            <div class="small text-secondary">Ganancia @Ui.Moneda(r.GananciaVentas)</div>
+        </div></div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card kpi h-100"><div class="card-body">
+            <div class="kpi-label">Servicios entregados</div>
+            <div class="kpi-value">@r.CantidadServicios</div>
+            <div class="small text-secondary">Ganancia @Ui.Moneda(r.GananciaServicios)</div>
+        </div></div>
+    </div>
+</div>
+
+<h2 class="h6 text-secondary mb-2">Inventario actual</h2>
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+        <a class="text-decoration-none text-body" asp-controller="Laptops" asp-action="Index" asp-route-estado="Disponible">
+            <div class="card kpi h-100"><div class="card-body">
+                <div class="kpi-label">Disponibles para venta</div>
+                <div class="kpi-value">@Model.LaptopsDisponibles</div>
+            </div></div>
+        </a>
+    </div>
+    <div class="col-6 col-lg-3">
+        <a class="text-decoration-none text-body" asp-controller="Laptops" asp-action="Index" asp-route-estado="EnReparacion">
+            <div class="card kpi h-100"><div class="card-body">
+                <div class="kpi-label">En reparación</div>
+                <div class="kpi-value">@Model.LaptopsEnReparacion</div>
+            </div></div>
+        </a>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card kpi h-100"><div class="card-body">
+            <div class="kpi-label">Capital invertido</div>
+            <div class="kpi-value">@Ui.Moneda(Model.CapitalInvertido)</div>
+            <div class="small text-secondary">Compra + reparaciones</div>
+        </div></div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="card kpi h-100"><div class="card-body">
+            <div class="kpi-label">Ganancia potencial</div>
+            <div class="kpi-value @Ui.ClaseGanancia(Model.GananciaPotencial)">@Ui.Moneda(Model.GananciaPotencial)</div>
+            <div class="small text-secondary">Si se vende al precio sugerido</div>
+        </div></div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-7">
+        <div class="card h-100">
+            <div class="card-header bg-white fw-semibold">Últimos 6 meses</div>
+            <div class="table-responsive">
+                <table class="table table-sm table-hover align-middle">
+                    <thead>
+                        <tr>
+                            <th>Mes</th>
+                            <th class="num">Ventas</th>
+                            <th class="num">Servicios</th>
+                            <th class="num">Ingresos</th>
+                            <th class="num">Ganancia</th>
+                            <th class="num">Margen</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var m in Model.Historico)
+                        {
+                            <tr class="@(m.Anio == Model.Anio && m.Mes == Model.Mes ? "table-active" : "")">
+                                <td><a asp-route-anio="@m.Anio" asp-route-mes="@m.Mes">@m.NombreMes</a></td>
+                                <td class="num">@m.CantidadVentas</td>
+                                <td class="num">@m.CantidadServicios</td>
+                                <td class="num">@Ui.Moneda(m.IngresosTotales)</td>
+                                <td class="num fw-semibold @Ui.ClaseGanancia(m.GananciaTotal)">@Ui.Moneda(m.GananciaTotal)</td>
+                                <td class="num">@m.Margen %</td>
+                            </tr>
+                        }
+                    </tbody>
+                    <tfoot>
+                        <tr class="fw-semibold">
+                            <td>Total</td>
+                            <td class="num">@Model.Historico.Sum(m => m.CantidadVentas)</td>
+                            <td class="num">@Model.Historico.Sum(m => m.CantidadServicios)</td>
+                            <td class="num">@Ui.Moneda(Model.Historico.Sum(m => m.IngresosTotales))</td>
+                            <td class="num">@Ui.Moneda(Model.Historico.Sum(m => m.GananciaTotal))</td>
+                            <td></td>
+                        </tr>
+                    </tfoot>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-5 d-flex flex-column gap-3">
+        <div class="card">
+            <div class="card-header bg-white fw-semibold d-flex justify-content-between">
+                Garantías por vencer
+                <a asp-controller="Garantias" asp-action="Index" asp-route-estado="PorVencer" class="small">Ver todas</a>
+            </div>
+            <ul class="list-group list-group-flush">
+                @if (Model.GarantiasPorVencer.Count == 0)
+                {
+                    <li class="list-group-item text-secondary">Ninguna garantía vence en los próximos @GarantiaHelper.DiasAviso días.</li>
+                }
+                @foreach (var g in Model.GarantiasPorVencer)
+                {
+                    <li class="list-group-item d-flex justify-content-between">
+                        <span>@g.Cliente · <span class="text-secondary">@g.Equipo</span></span>
+                        <span class="badge text-bg-warning align-self-center">@(g.DiasRestantes == 0 ? "vence hoy" : $"{g.DiasRestantes} días")</span>
+                    </li>
+                }
+            </ul>
+        </div>
+
+        <div class="card">
+            <div class="card-header bg-white fw-semibold">Stock sin vender hace más de @DashboardViewModel.DiasStockEstancado días</div>
+            <ul class="list-group list-group-flush">
+                @if (Model.StockEstancado.Count == 0)
+                {
+                    <li class="list-group-item text-secondary">Todo el stock está rotando bien.</li>
+                }
+                @foreach (var l in Model.StockEstancado)
+                {
+                    <li class="list-group-item d-flex justify-content-between">
+                        <a asp-controller="Laptops" asp-action="Details" asp-route-id="@l.Id">@l.Descripcion</a>
+                        <span class="text-secondary small align-self-center">@l.DiasEnInventario(DateTime.Today) días · @Ui.Moneda(l.CostoTotal)</span>
+                    </li>
+                }
+            </ul>
+        </div>
+
+        <a class="card text-decoration-none text-body" asp-controller="Servicios" asp-action="Index" asp-route-pendientes="true">
+            <div class="card-body d-flex justify-content-between align-items-center">
+                <span class="fw-semibold">Servicios de clientes pendientes</span>
+                <span class="badge text-bg-info fs-6">@Model.ServiciosPendientes</span>
+            </div>
+        </a>
+    </div>
+</div>
