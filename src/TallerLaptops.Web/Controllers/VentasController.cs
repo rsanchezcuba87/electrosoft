@@ -1,13 +1,15 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using TallerLaptops.Web.Data;
 using TallerLaptops.Web.Helpers;
 using TallerLaptops.Web.Models;
+using TallerLaptops.Web.Services;
 
 namespace TallerLaptops.Web.Controllers;
 
-public class VentasController(TallerContext db) : Controller
+public class VentasController(TallerContext db, Auditoria auditoria) : Controller
 {
     public async Task<IActionResult> Index(DateTime? desde, DateTime? hasta)
     {
@@ -34,9 +36,15 @@ public class VentasController(TallerContext db) : Controller
         return venta is null ? NotFound() : View(venta);
     }
 
-    public async Task<IActionResult> Create(int? laptopId)
+    public async Task<IActionResult> Create(int? laptopId, int? clienteId)
     {
         var venta = new Venta();
+        if (clienteId.HasValue && await db.Clientes.FindAsync(clienteId.Value) is { } cliente)
+        {
+            venta.ClienteId = cliente.Id;
+            venta.ClienteNombre = cliente.Nombre;
+            venta.ClienteTelefono = cliente.Telefono;
+        }
         if (laptopId.HasValue)
         {
             var laptop = await db.Laptops.FindAsync(laptopId.Value);
@@ -53,7 +61,7 @@ public class VentasController(TallerContext db) : Controller
 
     [HttpPost]
     public async Task<IActionResult> Create(
-        [Bind("LaptopId,Fecha,ClienteNombre,ClienteTelefono,PrecioVenta,GarantiaDias,MetodoPago,Notas")] Venta venta)
+        [Bind("LaptopId,Fecha,ClienteId,ClienteNombre,ClienteTelefono,PrecioVenta,GarantiaDias,MetodoPago,Notas")] Venta venta)
     {
         var laptop = await db.Laptops.FindAsync(venta.LaptopId);
         if (laptop is null)
@@ -70,16 +78,25 @@ public class VentasController(TallerContext db) : Controller
             return View(venta);
         }
 
+        // Alta automÃ¡tica del cliente (o se reutiliza si ya existe).
+        var clienteVenta = await ClientesService.ObtenerOCrearAsync(db, venta.ClienteId, venta.ClienteNombre, venta.ClienteTelefono);
+        venta.Cliente = clienteVenta;
+        venta.ClienteId = clienteVenta.Id == 0 ? null : clienteVenta.Id;
+        venta.ClienteNombre = clienteVenta.Nombre;
+        venta.ClienteTelefono ??= clienteVenta.Telefono;
+
         laptop!.Estado = EstadoLaptop.Vendida;
         db.Ventas.Add(venta);
         await db.SaveChangesAsync();
 
+        auditoria.Registrar("Venta registrada", $"Venta #{venta.Id} · {laptop.Descripcion} · {venta.ClienteNombre} · {venta.PrecioVenta:0.00}");
         TempData["Exito"] = $"Venta registrada: {laptop.Descripcion} a {venta.ClienteNombre}.";
         return RedirectToAction(nameof(Details), new { id = venta.Id });
     }
 
     /// <summary>Anula una venta (devolución): la laptop vuelve al inventario como disponible.</summary>
     [HttpPost]
+    [Authorize(Roles = Rol.Dueno)]
     public async Task<IActionResult> Anular(int id)
     {
         var venta = await db.Ventas.Include(v => v.Laptop).FirstOrDefaultAsync(v => v.Id == id);
@@ -87,6 +104,7 @@ public class VentasController(TallerContext db) : Controller
 
         venta.Laptop.Estado = EstadoLaptop.Disponible;
         db.Ventas.Remove(venta);
+        auditoria.Registrar("Venta anulada", $"Venta #{venta.Id} · {venta.Laptop.Descripcion} · {venta.ClienteNombre} · {venta.PrecioVenta:0.00}");
         await db.SaveChangesAsync();
 
         TempData["Exito"] = $"Venta anulada. {venta.Laptop.Descripcion} volvió al inventario.";
@@ -130,6 +148,8 @@ public class VentasController(TallerContext db) : Controller
 
     private async Task CargarLaptopsDisponiblesAsync(int seleccionada)
     {
+        ViewBag.Clientes = await ClientesService.ListaParaSelectorAsync(db);
+
         var disponibles = await db.Laptops.AsNoTracking()
             .Where(l => l.Estado == EstadoLaptop.Disponible)
             .OrderBy(l => l.Marca).ThenBy(l => l.Modelo)

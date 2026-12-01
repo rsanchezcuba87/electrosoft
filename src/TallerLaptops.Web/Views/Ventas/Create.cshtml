@@ -27,6 +27,9 @@
                     <span asp-validation-for="LaptopId" class="text-danger small"></span>
                 </div>
 
+                @{ ViewData["ClienteSeleccionado"] = Model.ClienteId; }
+                <partial name="_ClienteSelector" />
+
                 <div class="col-md-6">
                     <label asp-for="ClienteNombre" class="form-label"></label>
                     <input asp-for="ClienteNombre" class="form-control" />
@@ -67,6 +70,7 @@
                     <label asp-for="MetodoPago" class="form-label"></label>
                     <select asp-for="MetodoPago" class="form-select">
                         <option>Efectivo</option>
+                        <option>Zelle</option>
                         <option>Transferencia</option>
                         <option>Tarjeta</option>
                     </select>

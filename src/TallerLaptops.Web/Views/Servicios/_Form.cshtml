@@ -2,6 +2,9 @@
 
 <div asp-validation-summary="ModelOnly" class="text-danger"></div>
 <div class="row g-3">
+    @{ ViewData["ClienteSeleccionado"] = Model.ClienteId; }
+    <partial name="_ClienteSelector" />
+
     <div class="col-md-5">
         <label asp-for="ClienteNombre" class="form-label"></label>
         <input asp-for="ClienteNombre" class="form-control" />

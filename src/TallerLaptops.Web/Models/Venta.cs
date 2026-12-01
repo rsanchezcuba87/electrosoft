@@ -20,6 +20,13 @@ public class Venta
     [DataType(DataType.Date)]
     public DateTime Fecha { get; set; } = DateTime.Today;
 
+    /// <summary>Ficha del cliente. Nombre y teléfono se copian también en la venta para conservar el dato histórico.</summary>
+    [Display(Name = "Cliente registrado")]
+    public int? ClienteId { get; set; }
+
+    [ValidateNever]
+    public Cliente? Cliente { get; set; }
+
     [Display(Name = "Cliente")]
     [Required(ErrorMessage = "El nombre del cliente es obligatorio.")]
     [StringLength(100)]

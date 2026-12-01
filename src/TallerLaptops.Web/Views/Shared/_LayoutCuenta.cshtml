@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] · Electrosoft</title>
+    <link rel="icon" type="image/svg+xml" href="~/img/logo.svg" />
+    <meta name="theme-color" content="#0b1730" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body class="es-acceso">
+    <main class="es-acceso-caja">
+        <div class="es-acceso-marca">
+            <img src="~/img/logo.svg" width="64" height="64" alt="" />
+            <div class="es-brand-name">Electro<span>soft</span></div>
+            <div class="es-acceso-lema">Laptops · Reparación · Venta · La Habana</div>
+        </div>
+        <div class="card es-acceso-card">
+            <div class="card-body p-4">
+                @RenderBody()
+            </div>
+        </div>
+        <p class="es-acceso-pie">© @DateTime.Today.Year Electrosoft · Acceso solo para personal del taller</p>
+    </main>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

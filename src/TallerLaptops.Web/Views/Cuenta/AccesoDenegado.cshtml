@@ -1,0 +1,15 @@
+@{
+    ViewData["Title"] = "Sin permiso";
+}
+
+<div class="card mx-auto" style="max-width: 36rem">
+    <div class="card-body p-4 text-center">
+        <div class="kpi kpi-ambar mb-3" style="display:inline-block"><span class="kpi-icon" style="float:none">@Iconos.Escudo</span></div>
+        <h1 class="h4 fw-bold">No tienes permiso para hacer esto</h1>
+        <p class="text-secondary">
+            Borrar registros, anular ventas y gestionar usuarios está reservado al <strong>dueño</strong> del taller.
+            Si crees que lo necesitas, pídeselo a él.
+        </p>
+        <a asp-controller="Home" asp-action="Index" class="btn btn-primary">Volver al panel</a>
+    </div>
+</div>

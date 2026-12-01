@@ -1,0 +1,134 @@
+@model Cliente
+@{
+    ViewData["Title"] = Model.Nombre;
+    var hoy = DateTime.Today;
+}
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a asp-action="Index">Clientes</a></li>
+        <li class="breadcrumb-item active" aria-current="page">@Model.Nombre</li>
+    </ol>
+</nav>
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h1 class="h3 mb-0">@Model.Nombre</h1>
+    <div class="d-flex flex-wrap gap-2">
+        <a asp-controller="Ventas" asp-action="Create" asp-route-clienteId="@Model.Id" class="btn btn-success">@Iconos.Carrito Venderle una laptop</a>
+        <a asp-controller="Servicios" asp-action="Create" asp-route-clienteId="@Model.Id" class="btn btn-outline-primary">@Iconos.Herramienta Recibir su equipo</a>
+        <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-secondary">@Iconos.Editar Editar</a>
+        @if (User.IsInRole(Rol.Dueno))
+        {
+            <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-outline-danger">@Iconos.Eliminar Dar de baja</a>
+        }
+    </div>
+</div>
+
+<div class="row g-3 mb-3">
+    <div class="col-lg-5">
+        <div class="card h-100">
+            <div class="card-header">@Iconos.Usuarios Datos de contacto</div>
+            <div class="card-body">
+                <dl class="row mb-0">
+                    <dt class="col-sm-5">Teléfono</dt><dd class="col-sm-7">@(Model.Telefono ?? "—")</dd>
+                    <dt class="col-sm-5">Correo</dt><dd class="col-sm-7">@(Model.Email ?? "—")</dd>
+                    <dt class="col-sm-5">Dirección</dt><dd class="col-sm-7">@(Model.Direccion ?? "—")</dd>
+                    <dt class="col-sm-5">Cliente desde</dt><dd class="col-sm-7">@Ui.Fecha(Model.FechaAlta)</dd>
+                    <dt class="col-sm-5">Notas</dt><dd class="col-sm-7 mb-0">@(Model.Notas ?? "—")</dd>
+                </dl>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-7">
+        <div class="row g-3 h-100">
+            <div class="col-sm-4">
+                <div class="card kpi kpi-cian h-100"><div class="card-body">
+                    <span class="kpi-icon">@Iconos.Carrito</span>
+                    <div class="kpi-label">Compras</div>
+                    <div class="kpi-value">@Model.Ventas.Count</div>
+                </div></div>
+            </div>
+            <div class="col-sm-4">
+                <div class="card kpi kpi-violeta h-100"><div class="card-body">
+                    <span class="kpi-icon">@Iconos.Herramienta</span>
+                    <div class="kpi-label">Servicios</div>
+                    <div class="kpi-value">@Model.Servicios.Count</div>
+                </div></div>
+            </div>
+            <div class="col-sm-4">
+                <div class="card kpi kpi-verde h-100"><div class="card-body">
+                    <span class="kpi-icon">@Iconos.Dinero</span>
+                    <div class="kpi-label">Total gastado</div>
+                    <div class="kpi-value">@Ui.Moneda(Model.TotalGastado)</div>
+                </div></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card mb-3">
+    <div class="card-header">@Iconos.Carrito Laptops que compró</div>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
+                <tr><th>Fecha</th><th>Laptop</th><th class="num">Precio</th><th>Pago</th><th>Garantía</th></tr>
+            </thead>
+            <tbody>
+                @if (Model.Ventas.Count == 0)
+                {
+                    <tr><td colspan="5" class="text-secondary">No ha comprado laptops todavía.</td></tr>
+                }
+                @foreach (var v in Model.Ventas.OrderByDescending(v => v.Fecha))
+                {
+                    var estado = GarantiaHelper.Estado(v.Fecha, v.GarantiaDias, hoy);
+                    <tr>
+                        <td><a asp-controller="Ventas" asp-action="Details" asp-route-id="@v.Id">@Ui.Fecha(v.Fecha)</a></td>
+                        <td>@v.Laptop.Descripcion <div class="small text-secondary">@(v.Laptop.NumeroSerie ?? "sin serie")</div></td>
+                        <td class="num">@Ui.Moneda(v.PrecioVenta)</td>
+                        <td>@(v.MetodoPago ?? "—")</td>
+                        <td>
+                            @if (v.GarantiaDias > 0)
+                            {
+                                <span class="badge @Ui.Badge(estado)">@Ui.Texto(estado)</span>
+                                <div class="small text-secondary">hasta @Ui.Fecha(v.FechaFinGarantia)</div>
+                            }
+                            else
+                            {
+                                <span class="text-secondary small">Sin garantía</span>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">@Iconos.Herramienta Equipos que trajo a reparar</div>
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
+                <tr><th>Ingreso</th><th>Equipo / problema</th><th class="num">Cobrado</th><th>Estado</th><th></th></tr>
+            </thead>
+            <tbody>
+                @if (Model.Servicios.Count == 0)
+                {
+                    <tr><td colspan="5" class="text-secondary">No ha traído equipos a reparar todavía.</td></tr>
+                }
+                @foreach (var s in Model.Servicios.OrderByDescending(s => s.FechaIngreso))
+                {
+                    <tr>
+                        <td>@Ui.Fecha(s.FechaIngreso)</td>
+                        <td>@s.Equipo <div class="small text-secondary">@s.Problema</div></td>
+                        <td class="num">@Ui.Moneda(s.PrecioCobrado)</td>
+                        <td><span class="badge @Ui.Badge(s.Estado)">@Ui.Texto(s.Estado)</span></td>
+                        <td class="text-end">
+                            <a asp-controller="Servicios" asp-action="Edit" asp-route-id="@s.Id" class="btn btn-sm btn-outline-primary">Abrir</a>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

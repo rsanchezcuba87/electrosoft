@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Electrosoft">
+  <defs>
+    <linearGradient id="es-fondo" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2563eb"/>
+      <stop offset="1" stop-color="#06b6d4"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="url(#es-fondo)"/>
+  <!-- pantalla -->
+  <rect x="14" y="14" width="36" height="25" rx="3.5" fill="none" stroke="#fff" stroke-width="3.5"/>
+  <!-- base -->
+  <path d="M8 44h48l-3.5 5.5h-41z" fill="#fff"/>
+  <!-- rayo -->
+  <path d="M35.5 17.5 25 29.5h6.5l-3 7.5L39 25h-6.5z" fill="#facc15"/>
+</svg>

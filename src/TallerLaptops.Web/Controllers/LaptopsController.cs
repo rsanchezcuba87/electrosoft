@@ -1,12 +1,15 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using TallerLaptops.Web.Data;
+using TallerLaptops.Web.Helpers;
 using TallerLaptops.Web.Models;
+using TallerLaptops.Web.Services;
 
 namespace TallerLaptops.Web.Controllers;
 
 /// <summary>Inventario: laptops compradas, sus reparaciones y su estado.</summary>
-public class LaptopsController(TallerContext db) : Controller
+public class LaptopsController(TallerContext db, Auditoria auditoria) : Controller
 {
     private const string CamposEditables =
         "Marca,Modelo,NumeroSerie,Procesador,RamGb,Almacenamiento,FechaCompra,PrecioCompra,PrecioVentaSugerido,Proveedor,Estado,Notas";
@@ -98,6 +101,7 @@ public class LaptopsController(TallerContext db) : Controller
         return RedirectToAction(nameof(Details), new { id });
     }
 
+    [Authorize(Roles = Rol.Dueno)]
     public async Task<IActionResult> Delete(int id)
     {
         var laptop = await db.Laptops.AsNoTracking()
@@ -115,6 +119,7 @@ public class LaptopsController(TallerContext db) : Controller
     }
 
     [HttpPost, ActionName("Delete")]
+    [Authorize(Roles = Rol.Dueno)]
     public async Task<IActionResult> DeleteConfirmed(int id)
     {
         var laptop = await db.Laptops.Include(l => l.Venta).FirstOrDefaultAsync(l => l.Id == id);
@@ -126,6 +131,7 @@ public class LaptopsController(TallerContext db) : Controller
         }
 
         db.Laptops.Remove(laptop);
+        auditoria.Registrar("Laptop eliminada", $"#{laptop.Id} {laptop.Descripcion} · serie {laptop.NumeroSerie ?? "-"}");
         await db.SaveChangesAsync();
         TempData["Exito"] = $"Laptop {laptop.Descripcion} eliminada.";
         return RedirectToAction(nameof(Index));
@@ -156,12 +162,14 @@ public class LaptopsController(TallerContext db) : Controller
     }
 
     [HttpPost]
+    [Authorize(Roles = Rol.Dueno)]
     public async Task<IActionResult> EliminarReparacion(int id)
     {
         var reparacion = await db.Reparaciones.FindAsync(id);
         if (reparacion is null) return NotFound();
 
         db.Reparaciones.Remove(reparacion);
+        auditoria.Registrar("Reparación eliminada", $"Laptop #{reparacion.LaptopId}: {reparacion.Descripcion} ({reparacion.Costo:0.00})");
         await db.SaveChangesAsync();
         TempData["Exito"] = "Reparación eliminada.";
         return RedirectToAction(nameof(Details), new { id = reparacion.LaptopId });

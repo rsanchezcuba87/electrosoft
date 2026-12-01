@@ -1,64 +1,144 @@
 using System.Globalization;
+using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Authorization;
 using Microsoft.EntityFrameworkCore;
+using NLog;
+using NLog.Web;
 using TallerLaptops.Web.Data;
+using TallerLaptops.Web.Helpers;
+using TallerLaptops.Web.Models;
+using TallerLaptops.Web.Services;
 
-var builder = WebApplication.CreateBuilder(args);
+// NLog se configura en nlog.config. Este logger captura también los errores que ocurran al arrancar.
+var logger = LogManager.Setup()
+    .LoadConfigurationFromFile(Path.Combine(AppContext.BaseDirectory, "nlog.config"))
+    .GetCurrentClassLogger();
 
-builder.Services.AddControllersWithViews(options =>
+try
 {
-    // Todos los POST validan el token antiforgery.
-    options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute());
+    var builder = WebApplication.CreateBuilder(args);
 
-    // Mensajes de validación del model binding en español.
-    var mensajes = options.ModelBindingMessageProvider;
-    mensajes.SetValueMustNotBeNullAccessor(_ => "Este campo es obligatorio.");
-    mensajes.SetMissingKeyOrValueAccessor(() => "Este campo es obligatorio.");
-    mensajes.SetAttemptedValueIsInvalidAccessor((valor, _) => $"El valor '{valor}' no es válido.");
-    mensajes.SetValueIsInvalidAccessor(valor => $"El valor '{valor}' no es válido.");
-    mensajes.SetValueMustBeANumberAccessor(campo => $"El campo {campo} debe ser un número.");
-});
+    // ---------- Logs con NLog (reemplaza a los logs por defecto) ----------
+    builder.Logging.ClearProviders();
+    builder.Host.UseNLog();
 
-builder.Services.AddDbContext<TallerContext>(options =>
-    options.UseSqlite(
-        builder.Configuration.GetConnectionString("Taller"),
-        sqlite => sqlite.UseQuerySplittingBehavior(QuerySplittingBehavior.SplitQuery)));
+    builder.Services.AddControllersWithViews(options =>
+    {
+        // Todos los POST validan el token antiforgery.
+        options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute());
 
-var app = builder.Build();
+        // Todas las páginas exigen haber iniciado sesión, salvo las marcadas con [AllowAnonymous] (login).
+        options.Filters.Add(new AuthorizeFilter());
 
-// Crea la base de datos SQLite y carga datos de ejemplo si está vacía.
-using (var scope = app.Services.CreateScope())
-{
-    var db = scope.ServiceProvider.GetRequiredService<TallerContext>();
-    db.Database.EnsureCreated();
-    DatosIniciales.Sembrar(db);
+        // Mensajes de validación del model binding en español.
+        var mensajes = options.ModelBindingMessageProvider;
+        mensajes.SetValueMustNotBeNullAccessor(_ => "Este campo es obligatorio.");
+        mensajes.SetMissingKeyOrValueAccessor(() => "Este campo es obligatorio.");
+        mensajes.SetAttemptedValueIsInvalidAccessor((valor, _) => $"El valor '{valor}' no es válido.");
+        mensajes.SetValueIsInvalidAccessor(valor => $"El valor '{valor}' no es válido.");
+        mensajes.SetValueMustBeANumberAccessor(campo => $"El campo {campo} debe ser un número.");
+    });
+
+    // Las fechas del proyecto no llevan zona horaria (DateTime.Today), así que se guardan
+    // como "timestamp without time zone" en PostgreSQL.
+    AppContext.SetSwitch("Npgsql.EnableLegacyTimestampBehavior", true);
+
+    builder.Services.AddDbContext<TallerContext>(options =>
+        options.UseNpgsql(
+            builder.Configuration.GetConnectionString("Taller"),
+            pg => pg.UseQuerySplittingBehavior(QuerySplittingBehavior.SplitQuery)));
+
+    // ---------- Usuarios e inicio de sesión (ASP.NET Core Identity) ----------
+    builder.Services
+        .AddIdentity<Usuario, IdentityRole>(o =>
+        {
+            o.Password.RequiredLength = 8;
+            o.Password.RequireDigit = true;
+            o.Password.RequireLowercase = true;
+            o.Password.RequireUppercase = false;
+            o.Password.RequireNonAlphanumeric = false;
+
+            // 5 intentos fallidos seguidos bloquean la cuenta 5 minutos (protege contra adivinar contraseñas).
+            o.Lockout.MaxFailedAccessAttempts = 5;
+            o.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(5);
+            o.Lockout.AllowedForNewUsers = true;
+        })
+        .AddEntityFrameworkStores<TallerContext>()
+        .AddDefaultTokenProviders()
+        .AddErrorDescriber<ErroresIdentityEs>();
+
+    builder.Services.ConfigureApplicationCookie(o =>
+    {
+        o.LoginPath = "/Cuenta/Login";
+        o.LogoutPath = "/Cuenta/Salir";
+        o.AccessDeniedPath = "/Cuenta/AccesoDenegado";
+        o.ExpireTimeSpan = TimeSpan.FromHours(8);   // una jornada de trabajo
+        o.SlidingExpiration = true;
+        o.Cookie.Name = "Electrosoft.Sesion";
+        o.Cookie.HttpOnly = true;                   // el JavaScript de la página no puede leer la cookie
+        o.Cookie.SameSite = SameSiteMode.Strict;
+    });
+
+    // Si un usuario se desactiva o cambia de contraseña, sus sesiones abiertas caducan en 1 minuto.
+    builder.Services.Configure<SecurityStampValidatorOptions>(o => o.ValidationInterval = TimeSpan.FromMinutes(1));
+
+    builder.Services.AddScoped<Auditoria>();
+
+    var app = builder.Build();
+
+    // Crea o actualiza las tablas en PostgreSQL, los roles y los datos de ejemplo si la base está vacía.
+    using (var scope = app.Services.CreateScope())
+    {
+        var db = scope.ServiceProvider.GetRequiredService<TallerContext>();
+        db.Database.Migrate(); // aplica las migraciones pendientes (carpeta Migrations) sin borrar datos
+        DatosIniciales.Sembrar(db);
+
+        var roles = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
+        foreach (var rol in Rol.Todos)
+        {
+            if (!await roles.RoleExistsAsync(rol))
+                await roles.CreateAsync(new IdentityRole(rol));
+        }
+    }
+
+    if (!app.Environment.IsDevelopment())
+    {
+        app.UseExceptionHandler("/Home/Error");
+        app.UseHsts();
+        app.UseHttpsRedirection(); // solo fuera de desarrollo: en este equipo la web funciona por http://localhost
+    }
+
+    // Cultura fija: formato de moneda ($) y fechas en español.
+    var cultura = new CultureInfo("es-MX");
+    app.UseRequestLocalization(new RequestLocalizationOptions
+    {
+        DefaultRequestCulture = new RequestCulture(cultura),
+        SupportedCultures = [cultura],
+        SupportedUICultures = [cultura]
+    });
+
+    app.UseRouting();
+    app.UseAuthentication();
+    app.UseAuthorization();
+
+    app.MapStaticAssets();
+
+    app.MapControllerRoute(
+            name: "default",
+            pattern: "{controller=Home}/{action=Index}/{id?}")
+        .WithStaticAssets();
+
+    logger.Info("Electrosoft iniciado.");
+    await app.RunAsync();
 }
-
-if (!app.Environment.IsDevelopment())
+catch (Exception ex) when (ex.GetType().Name != "HostAbortedException") // esa la usa "dotnet ef" a propósito
 {
-    app.UseExceptionHandler("/Home/Error");
-    app.UseHsts();
+    logger.Fatal(ex, "Electrosoft se detuvo por un error grave.");
+    throw;
 }
-
-// Cultura fija: formato de moneda ($) y fechas en español.
-var cultura = new CultureInfo("es-MX");
-app.UseRequestLocalization(new RequestLocalizationOptions
+finally
 {
-    DefaultRequestCulture = new RequestCulture(cultura),
-    SupportedCultures = [cultura],
-    SupportedUICultures = [cultura]
-});
-
-app.UseHttpsRedirection();
-app.UseRouting();
-app.UseAuthorization();
-
-app.MapStaticAssets();
-
-app.MapControllerRoute(
-        name: "default",
-        pattern: "{controller=Home}/{action=Index}/{id?}")
-    .WithStaticAssets();
-
-app.Run();
+    LogManager.Shutdown();
+}

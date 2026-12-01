@@ -27,7 +27,7 @@
             <a asp-controller="Ventas" asp-action="Create" asp-route-laptopId="@Model.Id" class="btn btn-success">Vender</a>
         }
         <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-primary">Editar</a>
-        @if (Model.Venta is null)
+        @if (Model.Venta is null && User.IsInRole(Rol.Dueno))
         {
             <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-outline-danger">Eliminar</a>
         }
@@ -108,10 +108,13 @@
                                 <td>@rep.Descripcion</td>
                                 <td class="num">@Ui.Moneda(rep.Costo)</td>
                                 <td class="text-end">
+                                    @if (User.IsInRole(Rol.Dueno))
+                                    {
                                     <form asp-action="EliminarReparacion" asp-route-id="@rep.Id" method="post"
                                           onsubmit="return confirm('¿Eliminar esta reparación?');">
                                         <button class="btn btn-sm btn-link text-danger">Eliminar</button>
                                     </form>
+                                    }
                                 </td>
                             </tr>
                         }

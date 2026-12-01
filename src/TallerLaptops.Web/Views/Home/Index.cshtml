@@ -1,13 +1,18 @@
-﻿@model DashboardViewModel
+@model DashboardViewModel
 @{
-    ViewData["Title"] = "Dashboard";
+    ViewData["Title"] = "Panel";
     var r = Model.ResumenMes;
     var meses = Enumerable.Range(1, 12)
         .Select(m => (m, System.Globalization.CultureInfo.GetCultureInfo("es-MX").DateTimeFormat.GetMonthName(m)));
 }
 
-<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
-    <h1 class="h3 mb-0">Dashboard · @r.NombreMes</h1>
+<section class="es-hero mb-4">
+    <span class="es-hero-rayo">@Iconos.Rayo</span>
+    <div>
+        <div class="es-hero-kicker">Panel de control · Electrosoft</div>
+        <h1 class="es-hero-title">Resumen de @r.NombreMes</h1>
+        <p class="es-hero-sub mb-0">Ventas, servicios, stock y garantías de tu taller de un vistazo.</p>
+    </div>
     <form method="get" class="d-flex gap-2">
         <select name="mes" class="form-select form-select-sm" aria-label="Mes">
             @foreach (var (num, nombre) in meses)
@@ -18,33 +23,65 @@
         <input type="number" name="anio" value="@Model.Anio" min="2000" max="2100" class="form-control form-control-sm" style="width:6rem" aria-label="Año" />
         <button class="btn btn-sm btn-primary">Ver</button>
     </form>
+</section>
+
+<h2 class="h6 text-secondary mb-2">Acciones rápidas</h2>
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+        <a class="es-accion kpi-verde" asp-controller="Ventas" asp-action="Create">
+            <span class="es-menu-icono">@Iconos.Carrito</span>
+            <span><strong>Nueva venta</strong><small>Vender una laptop</small></span>
+        </a>
+    </div>
+    <div class="col-6 col-lg-3">
+        <a class="es-accion kpi-violeta" asp-controller="Servicios" asp-action="Create">
+            <span class="es-menu-icono">@Iconos.Herramienta</span>
+            <span><strong>Recibir equipo</strong><small>Reparación a un cliente</small></span>
+        </a>
+    </div>
+    <div class="col-6 col-lg-3">
+        <a class="es-accion kpi-azul" asp-controller="Laptops" asp-action="Create">
+            <span class="es-menu-icono">@Iconos.Laptop</span>
+            <span><strong>Comprar laptop</strong><small>Añadir al inventario</small></span>
+        </a>
+    </div>
+    <div class="col-6 col-lg-3">
+        <a class="es-accion kpi-cian" asp-controller="Clientes" asp-action="Create">
+            <span class="es-menu-icono">@Iconos.UsuarioMas</span>
+            <span><strong>Nuevo cliente</strong><small>Dar de alta sus datos</small></span>
+        </a>
+    </div>
 </div>
 
 <h2 class="h6 text-secondary mb-2">Resultados del mes</h2>
 <div class="row g-3 mb-4">
     <div class="col-6 col-lg-3">
-        <div class="card kpi h-100"><div class="card-body">
+        <div class="card kpi kpi-verde h-100"><div class="card-body">
+            <span class="kpi-icon">@Iconos.Tendencia</span>
             <div class="kpi-label">Ganancia total</div>
             <div class="kpi-value @Ui.ClaseGanancia(r.GananciaTotal)">@Ui.Moneda(r.GananciaTotal)</div>
             <div class="small text-secondary">Margen @r.Margen %</div>
         </div></div>
     </div>
     <div class="col-6 col-lg-3">
-        <div class="card kpi h-100"><div class="card-body">
+        <div class="card kpi kpi-azul h-100"><div class="card-body">
+            <span class="kpi-icon">@Iconos.Dinero</span>
             <div class="kpi-label">Ingresos</div>
             <div class="kpi-value">@Ui.Moneda(r.IngresosTotales)</div>
             <div class="small text-secondary">Ventas + servicios</div>
         </div></div>
     </div>
     <div class="col-6 col-lg-3">
-        <div class="card kpi h-100"><div class="card-body">
+        <div class="card kpi kpi-cian h-100"><div class="card-body">
+            <span class="kpi-icon">@Iconos.Carrito</span>
             <div class="kpi-label">Laptops vendidas</div>
             <div class="kpi-value">@r.CantidadVentas</div>
             <div class="small text-secondary">Ganancia @Ui.Moneda(r.GananciaVentas)</div>
         </div></div>
     </div>
     <div class="col-6 col-lg-3">
-        <div class="card kpi h-100"><div class="card-body">
+        <div class="card kpi kpi-violeta h-100"><div class="card-body">
+            <span class="kpi-icon">@Iconos.Herramienta</span>
             <div class="kpi-label">Servicios entregados</div>
             <div class="kpi-value">@r.CantidadServicios</div>
             <div class="small text-secondary">Ganancia @Ui.Moneda(r.GananciaServicios)</div>
@@ -56,7 +93,8 @@
 <div class="row g-3 mb-4">
     <div class="col-6 col-lg-3">
         <a class="text-decoration-none text-body" asp-controller="Laptops" asp-action="Index" asp-route-estado="Disponible">
-            <div class="card kpi h-100"><div class="card-body">
+            <div class="card kpi kpi-verde h-100"><div class="card-body">
+                <span class="kpi-icon">@Iconos.Check</span>
                 <div class="kpi-label">Disponibles para venta</div>
                 <div class="kpi-value">@Model.LaptopsDisponibles</div>
             </div></div>
@@ -64,21 +102,24 @@
     </div>
     <div class="col-6 col-lg-3">
         <a class="text-decoration-none text-body" asp-controller="Laptops" asp-action="Index" asp-route-estado="EnReparacion">
-            <div class="card kpi h-100"><div class="card-body">
+            <div class="card kpi kpi-ambar h-100"><div class="card-body">
+                <span class="kpi-icon">@Iconos.Herramienta</span>
                 <div class="kpi-label">En reparación</div>
                 <div class="kpi-value">@Model.LaptopsEnReparacion</div>
             </div></div>
         </a>
     </div>
     <div class="col-6 col-lg-3">
-        <div class="card kpi h-100"><div class="card-body">
+        <div class="card kpi kpi-azul h-100"><div class="card-body">
+            <span class="kpi-icon">@Iconos.Caja</span>
             <div class="kpi-label">Capital invertido</div>
             <div class="kpi-value">@Ui.Moneda(Model.CapitalInvertido)</div>
             <div class="small text-secondary">Compra + reparaciones</div>
         </div></div>
     </div>
     <div class="col-6 col-lg-3">
-        <div class="card kpi h-100"><div class="card-body">
+        <div class="card kpi kpi-cian h-100"><div class="card-body">
+            <span class="kpi-icon">@Iconos.Objetivo</span>
             <div class="kpi-label">Ganancia potencial</div>
             <div class="kpi-value @Ui.ClaseGanancia(Model.GananciaPotencial)">@Ui.Moneda(Model.GananciaPotencial)</div>
             <div class="small text-secondary">Si se vende al precio sugerido</div>
@@ -89,7 +130,7 @@
 <div class="row g-3">
     <div class="col-lg-7">
         <div class="card h-100">
-            <div class="card-header bg-white fw-semibold">Últimos 6 meses</div>
+            <div class="card-header fw-semibold">@Iconos.Tendencia Últimos 6 meses</div>
             <div class="table-responsive">
                 <table class="table table-sm table-hover align-middle">
                     <thead>
@@ -132,8 +173,8 @@
 
     <div class="col-lg-5 d-flex flex-column gap-3">
         <div class="card">
-            <div class="card-header bg-white fw-semibold d-flex justify-content-between">
-                Garantías por vencer
+            <div class="card-header fw-semibold d-flex justify-content-between">
+                <span>@Iconos.Escudo Garantías por vencer</span>
                 <a asp-controller="Garantias" asp-action="Index" asp-route-estado="PorVencer" class="small">Ver todas</a>
             </div>
             <ul class="list-group list-group-flush">
@@ -152,7 +193,7 @@
         </div>
 
         <div class="card">
-            <div class="card-header bg-white fw-semibold">Stock sin vender hace más de @DashboardViewModel.DiasStockEstancado días</div>
+            <div class="card-header fw-semibold">@Iconos.Reloj Stock sin vender hace más de @DashboardViewModel.DiasStockEstancado días</div>
             <ul class="list-group list-group-flush">
                 @if (Model.StockEstancado.Count == 0)
                 {
@@ -170,7 +211,7 @@
 
         <a class="card text-decoration-none text-body" asp-controller="Servicios" asp-action="Index" asp-route-pendientes="true">
             <div class="card-body d-flex justify-content-between align-items-center">
-                <span class="fw-semibold">Servicios de clientes pendientes</span>
+                <span class="fw-semibold">@Iconos.Herramienta Servicios de clientes pendientes</span>
                 <span class="badge text-bg-info fs-6">@Model.ServiciosPendientes</span>
             </div>
         </a>

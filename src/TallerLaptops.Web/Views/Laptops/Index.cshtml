@@ -6,7 +6,7 @@
 
 <div class="d-flex justify-content-between align-items-center mb-3">
     <h1 class="h3 mb-0">Inventario de laptops</h1>
-    <a asp-action="Create" class="btn btn-primary">+ Registrar compra</a>
+    <a asp-action="Create" class="btn btn-primary">@Iconos.Mas Registrar compra</a>
 </div>
 
 <form method="get" class="row g-2 mb-3">
@@ -40,12 +40,13 @@
                     <th class="num">Precio sugerido</th>
                     <th class="num">Ganancia est.</th>
                     <th>Estado</th>
+                    <th class="text-end">Acciones</th>
                 </tr>
             </thead>
             <tbody>
                 @if (Model.Count == 0)
                 {
-                    <tr><td colspan="7" class="text-center text-secondary py-4">No hay laptops que coincidan con el filtro.</td></tr>
+                    <tr><td colspan="8" class="text-center text-secondary py-4">No hay laptops que coincidan con el filtro.</td></tr>
                 }
                 @foreach (var l in Model)
                 {
@@ -69,6 +70,18 @@
                         <td class="num">@Ui.Moneda(l.PrecioVentaSugerido)</td>
                         <td class="num @Ui.ClaseGanancia(l.GananciaEstimada)">@Ui.Moneda(l.GananciaEstimada)</td>
                         <td><span class="badge @Ui.Badge(l.Estado)">@Ui.Texto(l.Estado)</span></td>
+                        <td class="text-end text-nowrap">
+                            @if (l.Estado == EstadoLaptop.Disponible)
+                            {
+                                <a asp-controller="Ventas" asp-action="Create" asp-route-laptopId="@l.Id" class="btn btn-sm btn-success" title="Vender">@Iconos.Carrito Vender</a>
+                            }
+                            <a asp-action="Details" asp-route-id="@l.Id" class="btn btn-sm btn-outline-primary" title="Ver ficha">@Iconos.Ver</a>
+                            <a asp-action="Edit" asp-route-id="@l.Id" class="btn btn-sm btn-outline-secondary" title="Editar">@Iconos.Editar</a>
+                            @if (l.Estado != EstadoLaptop.Vendida && User.IsInRole(Rol.Dueno))
+                            {
+                                <a asp-action="Delete" asp-route-id="@l.Id" class="btn btn-sm btn-outline-danger" title="Eliminar">@Iconos.Eliminar</a>
+                            }
+                        </td>
                     </tr>
                 }
             </tbody>

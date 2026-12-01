@@ -3,7 +3,9 @@
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>@ViewData["Title"] - Taller de Laptops</title>
+    <title>@ViewData["Title"] · Electrosoft</title>
+    <link rel="icon" type="image/svg+xml" href="~/img/logo.svg" />
+    <meta name="theme-color" content="#0b1730" />
     <script type="importmap"></script>
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
@@ -15,27 +17,94 @@
         string Activo(string c) => c == controlador ? "active" : "";
     }
     <header>
-        <nav class="navbar navbar-expand-md navbar-dark bg-dark mb-4">
+        <nav class="navbar navbar-expand-lg navbar-dark es-navbar">
             <div class="container">
-                <a class="navbar-brand fw-semibold" asp-controller="Home" asp-action="Index">💻 Taller de Laptops</a>
+                <a class="navbar-brand es-brand" asp-controller="Home" asp-action="Index">
+                    <img src="~/img/logo.svg" width="42" height="42" alt="" />
+                    <span class="es-brand-text">
+                        <span class="es-brand-name">Electro<span>soft</span></span>
+                        <span class="es-brand-tag">Laptops · Reparación · Venta</span>
+                    </span>
+                </a>
                 <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu"
                         aria-controls="menu" aria-expanded="false" aria-label="Mostrar menú">
                     <span class="navbar-toggler-icon"></span>
                 </button>
                 <div class="collapse navbar-collapse" id="menu">
-                    <ul class="navbar-nav ms-auto">
-                        <li class="nav-item"><a class="nav-link @Activo("Home")" asp-controller="Home" asp-action="Index">Dashboard</a></li>
-                        <li class="nav-item"><a class="nav-link @Activo("Laptops")" asp-controller="Laptops" asp-action="Index">Inventario</a></li>
-                        <li class="nav-item"><a class="nav-link @Activo("Ventas")" asp-controller="Ventas" asp-action="Index">Ventas</a></li>
-                        <li class="nav-item"><a class="nav-link @Activo("Garantias")" asp-controller="Garantias" asp-action="Index">Garantías</a></li>
-                        <li class="nav-item"><a class="nav-link @Activo("Servicios")" asp-controller="Servicios" asp-action="Index">Servicios</a></li>
+                    <ul class="navbar-nav ms-auto gap-lg-1">
+                        <li class="nav-item"><a class="nav-link @Activo("Home")" asp-controller="Home" asp-action="Index">@Iconos.Panel Panel</a></li>
+                        <li class="nav-item"><a class="nav-link @Activo("Laptops")" asp-controller="Laptops" asp-action="Index">@Iconos.Laptop Inventario</a></li>
+                        <li class="nav-item"><a class="nav-link @Activo("Ventas")" asp-controller="Ventas" asp-action="Index">@Iconos.Carrito Ventas</a></li>
+                        <li class="nav-item"><a class="nav-link @Activo("Garantias")" asp-controller="Garantias" asp-action="Index">@Iconos.Escudo Garantías</a></li>
+                        <li class="nav-item"><a class="nav-link @Activo("Servicios")" asp-controller="Servicios" asp-action="Index">@Iconos.Herramienta Servicios</a></li>
+                        <li class="nav-item"><a class="nav-link @Activo("Clientes")" asp-controller="Clientes" asp-action="Index">@Iconos.Usuarios Clientes</a></li>
+                        <li class="nav-item dropdown ms-lg-2">
+                            <button class="btn es-btn-nuevo dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                @Iconos.Mas Nuevo
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end es-menu-nuevo">
+                                <li><h6 class="dropdown-header">¿Qué quieres registrar?</h6></li>
+                                <li>
+                                    <a class="dropdown-item" asp-controller="Ventas" asp-action="Create">
+                                        <span class="es-menu-icono kpi-verde">@Iconos.Carrito</span>
+                                        <span><strong>Venta</strong><small>Vendí una laptop a un cliente</small></span>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item" asp-controller="Servicios" asp-action="Create">
+                                        <span class="es-menu-icono kpi-violeta">@Iconos.Herramienta</span>
+                                        <span><strong>Equipo a reparar</strong><small>Un cliente trajo su laptop</small></span>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item" asp-controller="Laptops" asp-action="Create">
+                                        <span class="es-menu-icono kpi-azul">@Iconos.Laptop</span>
+                                        <span><strong>Compra de laptop</strong><small>Entra al inventario para revender</small></span>
+                                    </a>
+                                </li>
+                                <li>
+                                    <a class="dropdown-item" asp-controller="Clientes" asp-action="Create">
+                                        <span class="es-menu-icono kpi-cian">@Iconos.UsuarioMas</span>
+                                        <span><strong>Cliente</strong><small>Dar de alta sus datos de contacto</small></span>
+                                    </a>
+                                </li>
+                            </ul>
+                        </li>
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            var nombreUsuario = User.Identity.Name ?? "";
+                            var esDueno = User.IsInRole(Rol.Dueno);
+                            <li class="nav-item dropdown ms-lg-2 mt-2 mt-lg-0">
+                                <button class="btn es-usuario-btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                    <span class="es-avatar">@(nombreUsuario.Length > 0 ? char.ToUpperInvariant(nombreUsuario[0]) : '?')</span>
+                                    <span class="text-start">
+                                        <span class="d-block small fw-semibold">@nombreUsuario</span>
+                                        <span class="es-usuario-rol">@Rol.Texto(esDueno ? Rol.Dueno : Rol.Tecnico)</span>
+                                    </span>
+                                </button>
+                                <ul class="dropdown-menu dropdown-menu-end">
+                                    <li><a class="dropdown-item" asp-controller="Cuenta" asp-action="CambiarPassword">@Iconos.Escudo Cambiar mi contraseña</a></li>
+                                    @if (esDueno)
+                                    {
+                                        <li><a class="dropdown-item" asp-controller="Usuarios" asp-action="Index">@Iconos.Usuarios Usuarios del sistema</a></li>
+                                    }
+                                    <li><hr class="dropdown-divider" /></li>
+                                    <li>
+                                        <form asp-controller="Cuenta" asp-action="Salir" method="post">
+                                            <button type="submit" class="dropdown-item text-danger">Cerrar sesión</button>
+                                        </form>
+                                    </li>
+                                </ul>
+                            </li>
+                        }
                     </ul>
                 </div>
             </div>
         </nav>
     </header>
-    <div class="container">
-        <main role="main" class="pb-4">
+
+    <div class="container es-main">
+        <main role="main" class="pb-5">
             @if (TempData["Exito"] is string exito)
             {
                 <div class="alert alert-success alert-dismissible fade show" role="alert">
@@ -54,11 +123,17 @@
         </main>
     </div>
 
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            Taller de Laptops · Compra, reparación y venta · ASP.NET Core MVC + EF Core
+    <footer class="es-footer">
+        <div class="container d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <span class="d-flex align-items-center gap-2">
+                <img src="~/img/logo.svg" width="22" height="22" alt="" />
+                <strong class="text-white">Electrosoft</strong>
+                <span>· Compra, reparación y venta de laptops</span>
+            </span>
+            <span>© @DateTime.Today.Year Electrosoft</span>
         </div>
     </footer>
+
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
     <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
     <script src="~/js/site.js" asp-append-version="true"></script>

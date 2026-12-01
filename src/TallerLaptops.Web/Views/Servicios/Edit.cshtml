@@ -8,7 +8,10 @@
         Servicio #@Model.Id · @Model.ClienteNombre
         <span class="badge @Ui.Badge(Model.Estado) fs-6 align-middle">@Ui.Texto(Model.Estado)</span>
     </h1>
-    <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-outline-danger">Eliminar</a>
+    @if (User.IsInRole(Rol.Dueno))
+    {
+        <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-outline-danger">@Iconos.Eliminar Eliminar</a>
+    }
 </div>
 
 @if (Model.Estado == EstadoServicio.Entregado && Model.FechaEntrega is { } entrega && Model.GarantiaDias > 0)

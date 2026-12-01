@@ -1,15 +1,18 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using TallerLaptops.Web.Data;
+using TallerLaptops.Web.Helpers;
 using TallerLaptops.Web.Models;
+using TallerLaptops.Web.Services;
 
 namespace TallerLaptops.Web.Controllers;
 
 /// <summary>Reparaciones de equipos de clientes (no forman parte del inventario).</summary>
-public class ServiciosController(TallerContext db) : Controller
+public class ServiciosController(TallerContext db, Auditoria auditoria) : Controller
 {
     private const string CamposEditables =
-        "FechaIngreso,ClienteNombre,ClienteTelefono,Equipo,Problema,Diagnostico,CostoRepuestos,PrecioCobrado,Estado,FechaEntrega,GarantiaDias";
+        "FechaIngreso,ClienteId,ClienteNombre,ClienteTelefono,Equipo,Problema,Diagnostico,CostoRepuestos,PrecioCobrado,Estado,FechaEntrega,GarantiaDias";
 
     public async Task<IActionResult> Index(EstadoServicio? estado, bool pendientes = false)
     {
@@ -25,17 +28,34 @@ public class ServiciosController(TallerContext db) : Controller
         return View(await consulta.OrderByDescending(s => s.FechaIngreso).ThenByDescending(s => s.Id).ToListAsync());
     }
 
-    public IActionResult Create() => View(new ServicioReparacion());
+    public async Task<IActionResult> Create(int? clienteId)
+    {
+        var servicio = new ServicioReparacion();
+        if (clienteId.HasValue && await db.Clientes.FindAsync(clienteId.Value) is { } cliente)
+        {
+            servicio.ClienteId = cliente.Id;
+            servicio.ClienteNombre = cliente.Nombre;
+            servicio.ClienteTelefono = cliente.Telefono;
+        }
+        await CargarClientesAsync();
+        return View(servicio);
+    }
 
     [HttpPost]
     public async Task<IActionResult> Create([Bind(CamposEditables)] ServicioReparacion servicio)
     {
         Normalizar(servicio);
         Validar(servicio);
-        if (!ModelState.IsValid) return View(servicio);
+        if (!ModelState.IsValid)
+        {
+            await CargarClientesAsync();
+            return View(servicio);
+        }
 
+        await AsignarClienteAsync(servicio);
         db.Servicios.Add(servicio);
         await db.SaveChangesAsync();
+        auditoria.Registrar("Equipo recibido", $"Servicio #{servicio.Id} · {servicio.ClienteNombre} · {servicio.Equipo}");
         TempData["Exito"] = $"Servicio #{servicio.Id} registrado para {servicio.ClienteNombre}.";
         return RedirectToAction(nameof(Index));
     }
@@ -43,7 +63,9 @@ public class ServiciosController(TallerContext db) : Controller
     public async Task<IActionResult> Edit(int id)
     {
         var servicio = await db.Servicios.FindAsync(id);
-        return servicio is null ? NotFound() : View(servicio);
+        if (servicio is null) return NotFound();
+        await CargarClientesAsync();
+        return View(servicio);
     }
 
     [HttpPost]
@@ -55,9 +77,15 @@ public class ServiciosController(TallerContext db) : Controller
         datos.Id = id;
         Normalizar(datos);
         Validar(datos);
-        if (!ModelState.IsValid) return View(datos);
+        if (!ModelState.IsValid)
+        {
+            await CargarClientesAsync();
+            return View(datos);
+        }
 
+        await AsignarClienteAsync(datos);
         db.Entry(servicio).CurrentValues.SetValues(datos);
+        servicio.Cliente = datos.Cliente;
         await db.SaveChangesAsync();
         TempData["Exito"] = $"Servicio #{id} actualizado.";
         return RedirectToAction(nameof(Index));
@@ -80,6 +108,7 @@ public class ServiciosController(TallerContext db) : Controller
         return RedirectToAction(nameof(Index), new { pendientes = true });
     }
 
+    [Authorize(Roles = Rol.Dueno)]
     public async Task<IActionResult> Delete(int id)
     {
         var servicio = await db.Servicios.FindAsync(id);
@@ -87,16 +116,31 @@ public class ServiciosController(TallerContext db) : Controller
     }
 
     [HttpPost, ActionName("Delete")]
+    [Authorize(Roles = Rol.Dueno)]
     public async Task<IActionResult> DeleteConfirmed(int id)
     {
         var servicio = await db.Servicios.FindAsync(id);
         if (servicio is null) return NotFound();
 
         db.Servicios.Remove(servicio);
+        auditoria.Registrar("Servicio eliminado", $"#{servicio.Id} {servicio.ClienteNombre} · {servicio.Equipo} · cobrado {servicio.PrecioCobrado:0.00}");
         await db.SaveChangesAsync();
         TempData["Exito"] = $"Servicio #{id} eliminado.";
         return RedirectToAction(nameof(Index));
     }
+
+    /// <summary>Alta automÃ¡tica del cliente (o se reutiliza si ya existe).</summary>
+    private async Task AsignarClienteAsync(ServicioReparacion s)
+    {
+        var cliente = await ClientesService.ObtenerOCrearAsync(db, s.ClienteId, s.ClienteNombre, s.ClienteTelefono);
+        s.Cliente = cliente;
+        s.ClienteId = cliente.Id == 0 ? null : cliente.Id;
+        s.ClienteNombre = cliente.Nombre;
+        s.ClienteTelefono ??= cliente.Telefono;
+    }
+
+    private async Task CargarClientesAsync() =>
+        ViewBag.Clientes = await ClientesService.ListaParaSelectorAsync(db);
 
     /// <summary>Al entregar se registra la fecha de entrega (inicio de la garantía).</summary>
     private static void Normalizar(ServicioReparacion s)

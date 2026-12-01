@@ -1,0 +1,32 @@
+@*
+    Selector de cliente para ventas y servicios.
+    Uso: ViewData["ClienteSeleccionado"] = Model.ClienteId; <partial name="_ClienteSelector" />
+    Al elegir un cliente, site.js completa los campos ClienteNombre y ClienteTelefono.
+*@
+@{
+    var clientes = ViewBag.Clientes as List<Cliente> ?? [];
+    var seleccionado = ViewData["ClienteSeleccionado"] as int?;
+}
+<div class="col-12">
+    <div class="es-cliente-box">
+        <label class="form-label fw-semibold" for="ClienteId">@Iconos.Usuarios ¿Quién es el cliente?</label>
+        <select id="ClienteId" name="ClienteId" class="form-select" data-cliente-selector>
+            <option value="">➕ Cliente nuevo: escribe su nombre y teléfono abajo</option>
+            @if (clientes.Count > 0)
+            {
+                <optgroup label="Clientes registrados (@clientes.Count)">
+                    @foreach (var c in clientes)
+                    {
+                        <option value="@c.Id" data-nombre="@c.Nombre" data-telefono="@c.Telefono" selected="@(c.Id == seleccionado)">
+                            @c.Nombre@(c.Telefono is null ? "" : $" · {c.Telefono}")
+                        </option>
+                    }
+                </optgroup>
+            }
+        </select>
+        <div class="form-text">
+            Si ya te compró o trajo un equipo antes, elígelo de la lista (puedes escribir las primeras letras).
+            Si es nuevo, se registra solo al guardar.
+        </div>
+    </div>
+</div>

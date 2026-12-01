@@ -1,0 +1,43 @@
+@model NuevoUsuarioViewModel
+@{
+    ViewData["Title"] = "Configuración inicial";
+    Layout = "_LayoutCuenta";
+}
+
+<h1 class="h4 fw-bold mb-1">¡Bienvenido a Electrosoft!</h1>
+<p class="text-secondary mb-4">
+    Es la primera vez que se abre el sistema. Crea tu cuenta de <strong>dueño</strong>:
+    con ella podrás después dar de alta a tus técnicos.
+</p>
+
+<form asp-action="PrimerUsuario" method="post">
+    <input type="hidden" asp-for="Rol" />
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small" role="alert"></div>
+
+    <div class="mb-3">
+        <label asp-for="NombreCompleto" class="form-label"></label>
+        <input asp-for="NombreCompleto" class="form-control" placeholder="Tu nombre y apellidos" autofocus />
+        <span asp-validation-for="NombreCompleto" class="text-danger small"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Usuario" class="form-label"></label>
+        <input asp-for="Usuario" class="form-control" placeholder="Ej.: rene" autocomplete="username" />
+        <span asp-validation-for="Usuario" class="text-danger small"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Password" class="form-label"></label>
+        <input asp-for="Password" class="form-control" autocomplete="new-password" />
+        <div class="form-text">Mínimo 8 caracteres, con al menos una letra minúscula y un número.</div>
+        <span asp-validation-for="Password" class="text-danger small"></span>
+    </div>
+    <div class="mb-4">
+        <label asp-for="ConfirmarPassword" class="form-label"></label>
+        <input asp-for="ConfirmarPassword" class="form-control" autocomplete="new-password" />
+        <span asp-validation-for="ConfirmarPassword" class="text-danger small"></span>
+    </div>
+    <button type="submit" class="btn btn-primary btn-lg w-100">Crear mi cuenta y entrar</button>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

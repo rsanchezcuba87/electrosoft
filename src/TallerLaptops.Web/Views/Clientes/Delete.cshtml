@@ -1,0 +1,30 @@
+@model Cliente
+@{
+    ViewData["Title"] = "Dar de baja cliente";
+    var historial = Model.Ventas.Count + Model.Servicios.Count;
+}
+
+<h1 class="h3 mb-3">Dar de baja a @Model.Nombre</h1>
+
+<div class="card">
+    <div class="card-body">
+        @if (historial > 0)
+        {
+            <div class="alert alert-warning mb-3">
+                <strong>No se puede dar de baja.</strong>
+                Este cliente tiene @Model.Ventas.Count compra(s) y @Model.Servicios.Count servicio(s) registrados.
+                Se conserva para no perder el historial de ventas, ganancias y garantías.
+            </div>
+            <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-outline-secondary">Volver a la ficha</a>
+        }
+        else
+        {
+            <p>¿Seguro que quieres dar de baja a <strong>@Model.Nombre</strong>@(Model.Telefono is null ? "" : $" ({Model.Telefono})")?</p>
+            <p class="text-secondary">No tiene compras ni servicios registrados. Esta acción no se puede deshacer.</p>
+            <form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="d-flex gap-2">
+                <button type="submit" class="btn btn-danger">@Iconos.Eliminar Sí, dar de baja</button>
+                <a asp-action="Details" asp-route-id="@Model.Id" class="btn btn-outline-secondary">Cancelar</a>
+            </form>
+        }
+    </div>
+</div>

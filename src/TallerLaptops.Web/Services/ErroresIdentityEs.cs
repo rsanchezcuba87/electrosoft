@@ -1,0 +1,23 @@
+using Microsoft.AspNetCore.Identity;
+
+namespace TallerLaptops.Web.Services;
+
+/// <summary>Mensajes de error de Identity (usuarios y contraseñas) en español.</summary>
+public class ErroresIdentityEs : IdentityErrorDescriber
+{
+    private static IdentityError E(string codigo, string mensaje) => new() { Code = codigo, Description = mensaje };
+
+    public override IdentityError DefaultError() => E(nameof(DefaultError), "Ocurrió un error inesperado.");
+    public override IdentityError PasswordMismatch() => E(nameof(PasswordMismatch), "La contraseña actual no es correcta.");
+    public override IdentityError PasswordTooShort(int length) => E(nameof(PasswordTooShort), $"La contraseña debe tener al menos {length} caracteres.");
+    public override IdentityError PasswordRequiresDigit() => E(nameof(PasswordRequiresDigit), "La contraseña debe tener al menos un número.");
+    public override IdentityError PasswordRequiresLower() => E(nameof(PasswordRequiresLower), "La contraseña debe tener al menos una letra minúscula.");
+    public override IdentityError PasswordRequiresUpper() => E(nameof(PasswordRequiresUpper), "La contraseña debe tener al menos una letra mayúscula.");
+    public override IdentityError PasswordRequiresNonAlphanumeric() => E(nameof(PasswordRequiresNonAlphanumeric), "La contraseña debe tener al menos un símbolo.");
+    public override IdentityError PasswordRequiresUniqueChars(int uniqueChars) => E(nameof(PasswordRequiresUniqueChars), $"La contraseña debe tener al menos {uniqueChars} caracteres distintos.");
+    public override IdentityError InvalidUserName(string? userName) => E(nameof(InvalidUserName), "El usuario solo puede tener letras sin tilde, números y los signos . _ -");
+    public override IdentityError DuplicateUserName(string userName) => E(nameof(DuplicateUserName), $"Ya existe un usuario llamado «{userName}».");
+    public override IdentityError UserAlreadyInRole(string role) => E(nameof(UserAlreadyInRole), "El usuario ya tiene ese rol.");
+    public override IdentityError UserNotInRole(string role) => E(nameof(UserNotInRole), "El usuario no tiene ese rol.");
+    public override IdentityError ConcurrencyFailure() => E(nameof(ConcurrencyFailure), "Otro usuario modificó estos datos. Vuelve a intentarlo.");
+}

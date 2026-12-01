@@ -15,10 +15,13 @@
 
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
     <h1 class="h3 mb-0">Venta #@Model.Id · @Model.Laptop.Descripcion</h1>
+    @if (User.IsInRole(Rol.Dueno))
+    {
     <form asp-action="Anular" asp-route-id="@Model.Id" method="post"
           onsubmit="return confirm('¿Anular esta venta? La laptop volverá al inventario como disponible.');">
         <button class="btn btn-outline-danger">Anular venta (devolución)</button>
     </form>
+    }
 </div>
 
 <div class="row g-3">

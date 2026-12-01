@@ -23,6 +23,13 @@ public class ServicioReparacion
     [DataType(DataType.Date)]
     public DateTime FechaIngreso { get; set; } = DateTime.Today;
 
+    /// <summary>Ficha del cliente. Nombre y teléfono se copian también en el servicio para conservar el dato histórico.</summary>
+    [Display(Name = "Cliente registrado")]
+    public int? ClienteId { get; set; }
+
+    [Microsoft.AspNetCore.Mvc.ModelBinding.Validation.ValidateNever]
+    public Cliente? Cliente { get; set; }
+
     [Display(Name = "Cliente")]
     [Required(ErrorMessage = "El nombre del cliente es obligatorio.")]
     [StringLength(100)]

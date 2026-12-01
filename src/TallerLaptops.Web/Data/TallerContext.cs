@@ -1,18 +1,40 @@
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using TallerLaptops.Web.Models;
 
 namespace TallerLaptops.Web.Data;
 
-public class TallerContext(DbContextOptions<TallerContext> options) : DbContext(options)
+/// <summary>Base de datos del taller. Incluye las tablas de usuarios y roles de Identity (AspNetUsers, AspNetRoles...).</summary>
+public class TallerContext(DbContextOptions<TallerContext> options) : IdentityDbContext<Usuario>(options)
 {
     public DbSet<Laptop> Laptops => Set<Laptop>();
     public DbSet<Reparacion> Reparaciones => Set<Reparacion>();
     public DbSet<Venta> Ventas => Set<Venta>();
     public DbSet<ReclamoGarantia> ReclamosGarantia => Set<ReclamoGarantia>();
     public DbSet<ServicioReparacion> Servicios => Set<ServicioReparacion>();
+    public DbSet<Cliente> Clientes => Set<Cliente>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        base.OnModelCreating(modelBuilder); // tablas de Identity
+
+        modelBuilder.Entity<Cliente>(e =>
+        {
+            e.HasIndex(c => c.Nombre);
+            e.HasIndex(c => c.Telefono);
+
+            // Un cliente con compras o servicios no se puede eliminar (se conserva el historial).
+            e.HasMany(c => c.Ventas)
+             .WithOne(v => v.Cliente)
+             .HasForeignKey(v => v.ClienteId)
+             .OnDelete(DeleteBehavior.Restrict);
+
+            e.HasMany(c => c.Servicios)
+             .WithOne(s => s.Cliente)
+             .HasForeignKey(s => s.ClienteId)
+             .OnDelete(DeleteBehavior.Restrict);
+        });
+
         modelBuilder.Entity<Laptop>(e =>
         {
             e.Property(l => l.Estado).HasConversion<string>().HasMaxLength(20);
