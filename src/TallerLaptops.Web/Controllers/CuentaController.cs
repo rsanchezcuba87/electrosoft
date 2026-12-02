@@ -112,7 +112,12 @@ public class CuentaController(
     [AllowAnonymous]
     public IActionResult AccesoDenegado() => View();
 
+    /// <summary>
+    /// Petición hecha en esta misma PC. Lo que llega por el túnel de Cloudflare nunca cuenta como local,
+    /// aunque cloudflared se conecte desde localhost (trae la cabecera Cf-Connecting-IP).
+    /// </summary>
     private bool EsPeticionLocal() =>
+        !Request.Headers.ContainsKey("Cf-Connecting-IP") &&
         RedLocal.EsLocal(HttpContext.Connection.RemoteIpAddress, HttpContext.Connection.LocalIpAddress);
 
     private IActionResult RechazarPrimerUsuarioRemoto()

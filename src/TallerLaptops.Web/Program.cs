@@ -1,4 +1,6 @@
 using System.Globalization;
+using System.Net;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.AspNetCore.Mvc;
@@ -102,6 +104,20 @@ try
                 await roles.CreateAsync(new IdentityRole(rol));
         }
     }
+
+    // Túnel de Cloudflare (Compartir por internet.bat): cloudflared entrega las visitas desde esta misma PC
+    // e indica la IP real del visitante en X-Forwarded-For. Solo se acepta esa cabecera cuando la petición
+    // llega desde localhost (el propio cloudflared), así nadie de fuera puede falsificarla.
+    // Con esto la auditoría registra la IP real y la cuenta inicial no se puede crear a través del túnel.
+    var cabecerasProxy = new ForwardedHeadersOptions
+    {
+        ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto,
+        ForwardLimit = 1
+    };
+    cabecerasProxy.KnownProxies.Clear();
+    cabecerasProxy.KnownProxies.Add(IPAddress.Loopback);
+    cabecerasProxy.KnownProxies.Add(IPAddress.IPv6Loopback);
+    app.UseForwardedHeaders(cabecerasProxy);
 
     if (!app.Environment.IsDevelopment())
     {

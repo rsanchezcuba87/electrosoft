@@ -75,14 +75,26 @@ Al arrancar se crean las tablas y se cargan **datos de ejemplo** ambientados en 
 23 clientes) con fechas relativas al día actual, así que el panel siempre muestra información. Los datos de ejemplo solo se
 cargan si la base está vacía.
 
+### Formas de arrancarlo
+
+| Lanzador | Para qué |
+|---|---|
+| `Ejecutar.bat` / F5 «Electrosoft» | Solo en este equipo (`http://localhost:5199`). |
+| `Ejecutar en red.bat` / F5 «red local / móvil» | Desde otros dispositivos del mismo WiFi (o de la misma red de [Tailscale](https://tailscale.com)). Requiere permitir el puerto 5199 en el firewall. |
+| `Compartir por internet.bat` | Demo pública temporal con HTTPS mediante un túnel rápido de Cloudflare (`cloudflared`). Genera una dirección `https://….trycloudflare.com` que deja de funcionar al cerrar la ventana. |
+
+Cuando la web se usa a través del túnel, la aplicación toma la IP real del visitante de `X-Forwarded-For`
+(solo si la petición llega desde localhost, es decir, desde `cloudflared`), así que la auditoría registra
+quién entra, y la cuenta inicial del dueño nunca se puede crear a través del túnel.
+
 ### Tests
 
 ```bash
 dotnet test
 ```
 
-20 tests unitarios sobre el cálculo de ganancias, márgenes, estados de garantía (incluidos los casos límite) y los reportes
-mensuales.
+30 tests unitarios sobre el cálculo de ganancias, márgenes, estados de garantía (incluidos los casos límite), los reportes
+mensuales y la detección de peticiones locales (protección de la cuenta inicial).
 
 ## Estructura
 
