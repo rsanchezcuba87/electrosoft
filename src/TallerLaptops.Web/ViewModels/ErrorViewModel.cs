@@ -1,4 +1,4 @@
-namespace TallerLaptops.Web.Models;
+namespace TallerLaptops.Web.ViewModels;
 
 public class ErrorViewModel
 {

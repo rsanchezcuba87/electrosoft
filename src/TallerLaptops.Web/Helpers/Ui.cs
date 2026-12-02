@@ -1,6 +1,6 @@
 using System.Globalization;
 using TallerLaptops.Web.Models;
-using TallerLaptops.Web.Services;
+using TallerLaptops.Web.Services.ReglasNegocio;
 
 namespace TallerLaptops.Web.Helpers;
 

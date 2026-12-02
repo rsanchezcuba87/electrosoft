@@ -1,6 +1,6 @@
 using Microsoft.AspNetCore.Identity;
 
-namespace TallerLaptops.Web.Services;
+namespace TallerLaptops.Web.Services.Seguridad;
 
 /// <summary>Mensajes de error de Identity (usuarios y contraseñas) en español.</summary>
 public class ErroresIdentityEs : IdentityErrorDescriber

@@ -3,7 +3,8 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using TallerLaptops.Web.Data;
 using TallerLaptops.Web.Models;
-using TallerLaptops.Web.Services;
+using TallerLaptops.Web.Services.Consultas;
+using TallerLaptops.Web.Services.ReglasNegocio;
 using TallerLaptops.Web.ViewModels;
 
 namespace TallerLaptops.Web.Controllers;

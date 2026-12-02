@@ -1,6 +1,6 @@
 using TallerLaptops.Web.Models;
 
-namespace TallerLaptops.Web.Services;
+namespace TallerLaptops.Web.Services.ReglasNegocio;
 
 /// <summary>
 /// Reglas de negocio para calcular costos y ganancias. Son funciones puras para poder probarlas fácilmente.

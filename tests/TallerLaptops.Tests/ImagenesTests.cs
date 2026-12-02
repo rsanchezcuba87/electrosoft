@@ -1,5 +1,5 @@
 using System.Text;
-using TallerLaptops.Web.Services;
+using TallerLaptops.Web.Services.Seguridad;
 
 namespace TallerLaptops.Tests;
 

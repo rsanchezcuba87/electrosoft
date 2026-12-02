@@ -31,7 +31,7 @@ echo  ==========================================================================
 echo.
 
 rem 1) La web, solo en esta PC (el tunel se conecta a ella desde aqui mismo), en otra ventana.
-start "Electrosoft (web)" /min cmd /c "cd /d "%~dp0src\TallerLaptops.Web" && set ASPNETCORE_ENVIRONMENT=Development&& dotnet run --no-launch-profile --urls http://localhost:5199"
+start "Electrosoft (web)" /min cmd /c "cd /d "%~dp0..\src\TallerLaptops.Web" && set ASPNETCORE_ENVIRONMENT=Development&& dotnet run --no-launch-profile --urls http://localhost:5199"
 
 echo  Arrancando la web... (unos segundos)
 timeout /t 12 /nobreak >nul

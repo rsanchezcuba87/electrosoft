@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using TallerLaptops.Web.Helpers;
 using TallerLaptops.Web.Models;
-using TallerLaptops.Web.Services;
+using TallerLaptops.Web.Services.Seguridad;
 using TallerLaptops.Web.ViewModels;
 
 namespace TallerLaptops.Web.Controllers;

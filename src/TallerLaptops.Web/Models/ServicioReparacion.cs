@@ -1,6 +1,6 @@
 using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
-using TallerLaptops.Web.Services;
+using TallerLaptops.Web.Services.ReglasNegocio;
 
 namespace TallerLaptops.Web.Models;
 

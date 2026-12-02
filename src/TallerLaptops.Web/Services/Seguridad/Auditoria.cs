@@ -1,4 +1,4 @@
-namespace TallerLaptops.Web.Services;
+namespace TallerLaptops.Web.Services.Seguridad;
 
 /// <summary>
 /// Registro de auditoría: quién hizo qué y cuándo.

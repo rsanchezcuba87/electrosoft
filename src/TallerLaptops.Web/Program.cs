@@ -3,15 +3,15 @@ using System.Net;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Localization;
-using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using NLog;
 using NLog.Web;
+using NLog;
 using TallerLaptops.Web.Data;
 using TallerLaptops.Web.Helpers;
 using TallerLaptops.Web.Models;
-using TallerLaptops.Web.Services;
+using TallerLaptops.Web.Services.Seguridad;
 
 // NLog se configura en nlog.config. Este logger captura también los errores que ocurran al arrancar.
 var logger = LogManager.Setup()

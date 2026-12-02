@@ -1,7 +1,7 @@
 using System.Globalization;
 using TallerLaptops.Web.Models;
 
-namespace TallerLaptops.Web.Services;
+namespace TallerLaptops.Web.Services.ReglasNegocio;
 
 public record ResumenMensual(
     int Anio,

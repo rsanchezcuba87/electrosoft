@@ -2,7 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using TallerLaptops.Web.Data;
 using TallerLaptops.Web.Models;
 
-namespace TallerLaptops.Web.Services;
+namespace TallerLaptops.Web.Services.Consultas;
 
 /// <summary>Alta automática de clientes al registrar ventas y servicios, sin crear duplicados.</summary>
 public static class ClientesService

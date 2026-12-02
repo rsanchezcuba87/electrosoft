@@ -1,9 +1,10 @@
 using Microsoft.EntityFrameworkCore;
 using TallerLaptops.Web.Data;
 using TallerLaptops.Web.Models;
+using TallerLaptops.Web.Services.ReglasNegocio;
 using TallerLaptops.Web.ViewModels;
 
-namespace TallerLaptops.Web.Services;
+namespace TallerLaptops.Web.Services.Consultas;
 
 public static class GarantiaQueries
 {

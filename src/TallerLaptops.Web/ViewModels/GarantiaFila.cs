@@ -1,4 +1,5 @@
-using TallerLaptops.Web.Services;
+using TallerLaptops.Web.Services.ReglasNegocio;
+
 
 namespace TallerLaptops.Web.ViewModels;
 

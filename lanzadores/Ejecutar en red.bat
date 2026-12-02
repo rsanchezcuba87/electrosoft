@@ -1,6 +1,6 @@
 @echo off
 title Electrosoft (red local)
-cd /d "%~dp0src\TallerLaptops.Web"
+cd /d "%~dp0..\src\TallerLaptops.Web"
 echo.
 echo  Electrosoft abierto a la red local (WiFi) y a Tailscale si esta instalado.
 echo  En el movil abre en el navegador una de estas direcciones (la 100.x es la de Tailscale):

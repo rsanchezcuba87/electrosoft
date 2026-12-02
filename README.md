@@ -67,7 +67,7 @@ Requisitos: [.NET SDK 11](https://dotnet.microsoft.com/download) y [PostgreSQL](
    ```bash
    dotnet user-secrets set "ConnectionStrings:Taller" "Host=localhost;Port=5432;Database=taller;Username=postgres;Password=TU_CONTRASEÑA" --project src/TallerLaptops.Web
    ```
-3. Arranca la aplicación con **F5** en VS Code, con doble clic en `Ejecutar.bat`, o así:
+3. Arranca la aplicación con **F5** en VS Code, con doble clic en `lanzadores/Ejecutar.bat`, o así:
    ```bash
    dotnet run --project src/TallerLaptops.Web --urls http://localhost:5199
    ```
@@ -81,9 +81,9 @@ cargan si la base está vacía.
 
 | Lanzador | Para qué |
 |---|---|
-| `Ejecutar.bat` / F5 «Electrosoft» | Solo en este equipo (`http://localhost:5199`). |
-| `Ejecutar en red.bat` / F5 «red local / móvil» | Desde otros dispositivos del mismo WiFi (o de la misma red de [Tailscale](https://tailscale.com)). Requiere permitir el puerto 5199 en el firewall. |
-| `Compartir por internet.bat` | Demo pública temporal con HTTPS mediante un túnel rápido de Cloudflare (`cloudflared`). Genera una dirección `https://….trycloudflare.com` que deja de funcionar al cerrar la ventana. |
+| `lanzadores/Ejecutar.bat` / F5 «Electrosoft» | Solo en este equipo (`http://localhost:5199`). |
+| `lanzadores/Ejecutar en red.bat` / F5 «red local / móvil» | Desde otros dispositivos del mismo WiFi (o de la misma red de [Tailscale](https://tailscale.com)). Requiere permitir el puerto 5199 en el firewall. |
+| `lanzadores/Compartir por internet.bat` | Demo pública temporal con HTTPS mediante un túnel rápido de Cloudflare (`cloudflared`). Genera una dirección `https://….trycloudflare.com` que deja de funcionar al cerrar la ventana. |
 
 Cuando la web se usa a través del túnel, la aplicación toma la IP real del visitante de `X-Forwarded-For`
 (solo si la petición llega desde localhost, es decir, desde `cloudflared`), así que la auditoría registra
@@ -100,18 +100,38 @@ la detección de peticiones locales (protección de la cuenta inicial) y la vali
 
 ## Estructura
 
+Sigue el patrón **MVC** (Modelo – Vista – Controlador) con las carpetas estándar de ASP.NET Core,
+y separa la lógica en servicios según su responsabilidad.
+
 ```
-src/TallerLaptops.Web
-├── Controllers/     Home (panel), Laptops, Piezas, Ventas, Garantias, Servicios, Clientes, Cuenta (login), Usuarios
-├── Models/          Entidades: Laptop, FotoLaptop, Reparacion, Pieza, PiezaServicio, Venta, ReclamoGarantia, ServicioReparacion, Cliente, Usuario
-├── Data/            TallerContext (EF Core + Identity) y datos iniciales
-├── Services/        Lógica de negocio: CalculadoraGanancias, GarantiaHelper, Reportes, ClientesService, Auditoria
-├── ViewModels/      Modelos para el panel, garantías y formularios de cuenta
-├── Helpers/         Formato de moneda y fechas, iconos SVG y roles
-├── Views/
-├── wwwroot/         Estilos (tema Electrosoft), logo y JavaScript
-└── nlog.config      Configuración de logs
-tests/TallerLaptops.Tests   Tests unitarios (xUnit)
+TallerLaptops/
+├── src/TallerLaptops.Web/              La aplicación web
+│   ├── Controllers/                    C de MVC: reciben cada petición y eligen la vista
+│   │                                   (Home = panel, Laptops, Piezas, Ventas, Garantias, Servicios,
+│   │                                    Clientes, Cuenta = login, Usuarios)
+│   ├── Models/                         M de MVC: entidades guardadas en la base de datos
+│   │                                   (Laptop, FotoLaptop, Reparacion, Pieza, PiezaServicio, Venta,
+│   │                                    ReclamoGarantia, ServicioReparacion, Cliente, Usuario)
+│   ├── Views/                          V de MVC: páginas Razor (.cshtml), una carpeta por controlador
+│   │   └── Shared/                     Plantilla común (_Layout), login y piezas reutilizables
+│   ├── ViewModels/                     Datos preparados para una vista concreta (panel, garantías, cuenta, error)
+│   ├── Services/
+│   │   ├── ReglasNegocio/              Cálculos puros, sin base de datos y con tests:
+│   │   │                               CalculadoraGanancias, GarantiaHelper, Reportes
+│   │   ├── Consultas/                  Consultas a la base de datos reutilizables:
+│   │   │                               ClientesService, PiezasService, GarantiaQueries
+│   │   └── Seguridad/                  Auditoria, Imagenes (validación de fotos), RedLocal,
+│   │                                   ErroresIdentityEs (mensajes de login en español)
+│   ├── Data/                           TallerContext (EF Core + Identity), datos de ejemplo
+│   │   └── Migrations/                 Historial de cambios de la base de datos
+│   ├── Helpers/                        Ayudas para las vistas: formatos (Ui), iconos SVG, roles
+│   ├── wwwroot/                        Archivos públicos: estilos, JavaScript, logo
+│   ├── Program.cs                      Arranque y configuración (base de datos, login, logs)
+│   ├── appsettings.json                Configuración (sin contraseñas)
+│   └── nlog.config                     Configuración de logs
+├── tests/TallerLaptops.Tests/          Tests unitarios (xUnit)
+├── lanzadores/                         Ejecutar.bat, Ejecutar en red.bat, Compartir por internet.bat
+└── .vscode/                            Configuración para ejecutar con F5 en VS Code
 ```
 
 ## Decisiones técnicas

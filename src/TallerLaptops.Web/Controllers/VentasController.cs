@@ -1,11 +1,12 @@
 using Microsoft.AspNetCore.Authorization;
-using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using TallerLaptops.Web.Data;
 using TallerLaptops.Web.Helpers;
 using TallerLaptops.Web.Models;
-using TallerLaptops.Web.Services;
+using TallerLaptops.Web.Services.Consultas;
+using TallerLaptops.Web.Services.Seguridad;
 
 namespace TallerLaptops.Web.Controllers;
 

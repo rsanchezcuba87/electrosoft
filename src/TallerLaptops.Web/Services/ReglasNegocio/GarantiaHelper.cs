@@ -1,4 +1,4 @@
-namespace TallerLaptops.Web.Services;
+namespace TallerLaptops.Web.Services.ReglasNegocio;
 
 public enum EstadoGarantia
 {

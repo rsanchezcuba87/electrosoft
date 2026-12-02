@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Mvc;
 using TallerLaptops.Web.Data;
-using TallerLaptops.Web.Services;
+using TallerLaptops.Web.Services.Consultas;
+using TallerLaptops.Web.Services.ReglasNegocio;
 
 namespace TallerLaptops.Web.Controllers;
 

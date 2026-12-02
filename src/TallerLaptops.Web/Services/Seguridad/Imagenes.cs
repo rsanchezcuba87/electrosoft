@@ -1,4 +1,4 @@
-namespace TallerLaptops.Web.Services;
+namespace TallerLaptops.Web.Services.Seguridad;
 
 /// <summary>Validación de fotos subidas: se mira el contenido real del archivo, no su nombre ni su extensión.</summary>
 public static class Imagenes

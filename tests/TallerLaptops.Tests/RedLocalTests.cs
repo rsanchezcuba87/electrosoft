@@ -1,5 +1,5 @@
 using System.Net;
-using TallerLaptops.Web.Helpers;
+using TallerLaptops.Web.Services.Seguridad;
 
 namespace TallerLaptops.Tests;
 

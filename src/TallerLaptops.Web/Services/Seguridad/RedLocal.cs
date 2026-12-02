@@ -1,6 +1,6 @@
 using System.Net;
 
-namespace TallerLaptops.Web.Helpers;
+namespace TallerLaptops.Web.Services.Seguridad;
 
 /// <summary>Distingue las peticiones hechas desde la propia computadora del taller (donde corre la web).</summary>
 public static class RedLocal
