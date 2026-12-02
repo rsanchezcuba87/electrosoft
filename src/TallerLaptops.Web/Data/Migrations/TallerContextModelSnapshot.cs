@@ -16,7 +16,7 @@ partial class TallerContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261201232836_Inicial";
+    public override string LastMigrationId => "20261202004221_FotosYPiezasUsadas";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -200,6 +200,47 @@ partial class TallerContextModelSnapshot : ModelSnapshot
                 b.ToTable("Clientes");
             });
 
+        modelBuilder.Entity("TallerLaptops.Web.Models.FotoLaptop", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("integer");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<string>("Credito")
+                    .HasMaxLength(300)
+                    .HasColumnType("character varying(300)");
+
+                b.Property<byte[]>("Datos")
+                    .IsRequired()
+                    .HasColumnType("bytea");
+
+                b.Property<bool>("EsPrincipal")
+                    .HasColumnType("boolean");
+
+                b.Property<DateTime>("FechaSubida")
+                    .HasColumnType("timestamp without time zone");
+
+                b.Property<string>("FuenteUrl")
+                    .HasMaxLength(500)
+                    .HasColumnType("character varying(500)");
+
+                b.Property<int>("LaptopId")
+                    .HasColumnType("integer");
+
+                b.Property<string>("TipoContenido")
+                    .IsRequired()
+                    .HasMaxLength(40)
+                    .HasColumnType("character varying(40)");
+
+                b.HasKey("Id");
+
+                b.HasIndex("LaptopId", "EsPrincipal");
+
+                b.ToTable("FotosLaptop");
+            });
+
         modelBuilder.Entity("TallerLaptops.Web.Models.Laptop", b =>
             {
                 var id = b.Property<int>("Id")
@@ -264,6 +305,130 @@ partial class TallerContextModelSnapshot : ModelSnapshot
                 b.ToTable("Laptops");
             });
 
+        modelBuilder.Entity("TallerLaptops.Web.Models.Pieza", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("integer");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<int>("Cantidad")
+                    .HasColumnType("integer");
+
+                b.Property<int?>("CapacidadGb")
+                    .HasColumnType("integer");
+
+                b.Property<string>("Categoria")
+                    .IsRequired()
+                    .HasMaxLength(20)
+                    .HasColumnType("character varying(20)");
+
+                b.Property<string>("CompatibleCon")
+                    .HasMaxLength(120)
+                    .HasColumnType("character varying(120)");
+
+                b.Property<string>("Conector")
+                    .HasMaxLength(40)
+                    .HasColumnType("character varying(40)");
+
+                b.Property<string>("Descripcion")
+                    .HasMaxLength(120)
+                    .HasColumnType("character varying(120)");
+
+                b.Property<DateTime>("FechaCompra")
+                    .HasColumnType("timestamp without time zone");
+
+                b.Property<string>("Marca")
+                    .HasMaxLength(50)
+                    .HasColumnType("character varying(50)");
+
+                b.Property<string>("Notas")
+                    .HasMaxLength(500)
+                    .HasColumnType("character varying(500)");
+
+                b.Property<int?>("PotenciaW")
+                    .HasColumnType("integer");
+
+                b.Property<decimal>("PrecioCompra")
+                    .HasColumnType("decimal(10,2)");
+
+                b.Property<decimal>("PrecioVenta")
+                    .HasColumnType("decimal(10,2)");
+
+                b.Property<string>("Proveedor")
+                    .HasMaxLength(100)
+                    .HasColumnType("character varying(100)");
+
+                b.Property<string>("Resolucion")
+                    .HasMaxLength(30)
+                    .HasColumnType("character varying(30)");
+
+                b.Property<int>("StockMinimo")
+                    .HasColumnType("integer");
+
+                b.Property<decimal?>("TamanoPulgadas")
+                    .HasColumnType("decimal(4,1)");
+
+                b.Property<string>("TipoDisco")
+                    .HasMaxLength(10)
+                    .HasColumnType("character varying(10)");
+
+                b.Property<string>("TipoPantalla")
+                    .HasMaxLength(12)
+                    .HasColumnType("character varying(12)");
+
+                b.Property<string>("TipoRam")
+                    .HasMaxLength(10)
+                    .HasColumnType("character varying(10)");
+
+                b.Property<int?>("VelocidadMhz")
+                    .HasColumnType("integer");
+
+                b.HasKey("Id");
+
+                b.HasIndex("Categoria");
+
+                b.ToTable("Piezas");
+            });
+
+        modelBuilder.Entity("TallerLaptops.Web.Models.PiezaServicio", b =>
+            {
+                var id = b.Property<int>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("integer");
+
+                NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
+
+                b.Property<int>("Cantidad")
+                    .HasColumnType("integer");
+
+                b.Property<decimal>("CostoUnitario")
+                    .HasColumnType("decimal(10,2)");
+
+                b.Property<string>("Descripcion")
+                    .IsRequired()
+                    .HasMaxLength(200)
+                    .HasColumnType("character varying(200)");
+
+                b.Property<int?>("PiezaId")
+                    .HasColumnType("integer");
+
+                b.Property<decimal>("PrecioUnitario")
+                    .HasColumnType("decimal(10,2)");
+
+                b.Property<int>("ServicioId")
+                    .HasColumnType("integer");
+
+                b.HasKey("Id");
+
+                b.HasIndex("PiezaId");
+
+                b.HasIndex("ServicioId");
+
+                b.ToTable("PiezasServicio");
+            });
+
         modelBuilder.Entity("TallerLaptops.Web.Models.ReclamoGarantia", b =>
             {
                 var id = b.Property<int>("Id")
@@ -304,6 +469,9 @@ partial class TallerContextModelSnapshot : ModelSnapshot
 
                 NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(id);
 
+                b.Property<int?>("CantidadPieza")
+                    .HasColumnType("integer");
+
                 b.Property<decimal>("Costo")
                     .HasColumnType("decimal(10,2)");
 
@@ -318,9 +486,14 @@ partial class TallerContextModelSnapshot : ModelSnapshot
                 b.Property<int>("LaptopId")
                     .HasColumnType("integer");
 
+                b.Property<int?>("PiezaId")
+                    .HasColumnType("integer");
+
                 b.HasKey("Id");
 
                 b.HasIndex("LaptopId");
+
+                b.HasIndex("PiezaId");
 
                 b.ToTable("Reparaciones");
             });
@@ -561,6 +734,35 @@ partial class TallerContextModelSnapshot : ModelSnapshot
                     .IsRequired();
             });
 
+        modelBuilder.Entity("TallerLaptops.Web.Models.FotoLaptop", b =>
+            {
+                b.HasOne("TallerLaptops.Web.Models.Laptop", "Laptop")
+                    .WithMany("Fotos")
+                    .HasForeignKey("LaptopId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("Laptop");
+            });
+
+        modelBuilder.Entity("TallerLaptops.Web.Models.PiezaServicio", b =>
+            {
+                b.HasOne("TallerLaptops.Web.Models.Pieza", "Pieza")
+                    .WithMany()
+                    .HasForeignKey("PiezaId")
+                    .OnDelete(DeleteBehavior.SetNull);
+
+                b.HasOne("TallerLaptops.Web.Models.ServicioReparacion", "Servicio")
+                    .WithMany("Piezas")
+                    .HasForeignKey("ServicioId")
+                    .OnDelete(DeleteBehavior.Cascade)
+                    .IsRequired();
+
+                b.Navigation("Pieza");
+
+                b.Navigation("Servicio");
+            });
+
         modelBuilder.Entity("TallerLaptops.Web.Models.ReclamoGarantia", b =>
             {
                 b.HasOne("TallerLaptops.Web.Models.Venta", "Venta")
@@ -580,7 +782,14 @@ partial class TallerContextModelSnapshot : ModelSnapshot
                     .OnDelete(DeleteBehavior.Cascade)
                     .IsRequired();
 
+                b.HasOne("TallerLaptops.Web.Models.Pieza", "Pieza")
+                    .WithMany()
+                    .HasForeignKey("PiezaId")
+                    .OnDelete(DeleteBehavior.SetNull);
+
                 b.Navigation("Laptop");
+
+                b.Navigation("Pieza");
             });
 
         modelBuilder.Entity("TallerLaptops.Web.Models.ServicioReparacion", b =>
@@ -620,9 +829,16 @@ partial class TallerContextModelSnapshot : ModelSnapshot
 
         modelBuilder.Entity("TallerLaptops.Web.Models.Laptop", b =>
             {
+                b.Navigation("Fotos");
+
                 b.Navigation("Reparaciones");
 
                 b.Navigation("Venta");
+            });
+
+        modelBuilder.Entity("TallerLaptops.Web.Models.ServicioReparacion", b =>
+            {
+                b.Navigation("Piezas");
             });
 
         modelBuilder.Entity("TallerLaptops.Web.Models.Venta", b =>

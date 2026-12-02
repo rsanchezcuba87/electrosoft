@@ -329,3 +329,80 @@ a.card:hover, a:hover > .card { transform: translateY(-2px); box-shadow: 0 10px 
   background: linear-gradient(135deg, var(--es-cian), #a5f3fc);
 }
 .es-usuario-rol { font-size: .7rem; color: rgba(255, 255, 255, .6); line-height: 1; }
+
+/* ---------- Piezas ---------- */
+.es-tipos-pieza { display: flex; flex-wrap: wrap; gap: .6rem; }
+.es-tipo-pieza {
+  display: flex;
+  align-items: center;
+  gap: .55rem;
+  padding: .55rem .9rem .55rem .55rem;
+  font-weight: 600;
+  background: #fff;
+  border: 2px solid var(--es-borde);
+  border-radius: .8rem;
+  cursor: pointer;
+  transition: border-color .15s, box-shadow .15s;
+}
+.es-tipo-pieza:hover { border-color: #93b4f5; }
+.btn-check:checked + .es-tipo-pieza { border-color: var(--es-azul); box-shadow: 0 0 0 .2rem rgba(37, 99, 235, .15); background: #f5f8ff; }
+.btn-check:focus-visible + .es-tipo-pieza { outline: 2px solid var(--es-azul); outline-offset: 2px; }
+.es-precio-rapido { max-width: 8.5rem; margin-left: auto; }
+.es-precio-rapido .form-control { text-align: right; }
+.es-stock { display: inline-flex; align-items: center; gap: .3rem; }
+.es-stock .btn { width: 1.9rem; padding: .1rem 0; line-height: 1.3; }
+.es-stock-num { min-width: 2rem; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; }
+[hidden] { display: none !important; }
+
+/* ---------- Fotos de laptops ---------- */
+.es-sin-foto {
+  display: flex;
+  align-items: center;
+  gap: .8rem;
+  padding: 1.1rem;
+  color: #64748b;
+  background: #f8fafc;
+  border: 1px dashed #cbd5e1;
+  border-radius: .8rem;
+}
+.es-sin-foto .es-icon { width: 2rem; height: 2rem; }
+.es-galeria { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+@media (min-width: 992px) { .es-galeria { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); } }
+.es-galeria-grande img {
+  width: 100%;
+  max-height: 26rem;
+  object-fit: contain;
+  background: #f1f5f9;
+  border-radius: .8rem;
+}
+.es-galeria-miniaturas { display: grid; grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr)); gap: .6rem; align-content: start; }
+.es-miniatura-caja { display: flex; flex-direction: column; gap: .25rem; }
+.es-miniatura-btn { padding: 0; border: 2px solid var(--es-borde); border-radius: .6rem; overflow: hidden; background: #f1f5f9; }
+.es-miniatura-btn:hover { border-color: #93b4f5; }
+.es-principal .es-miniatura-btn { border-color: var(--es-azul); }
+.es-miniatura-btn img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; }
+.es-miniatura-acciones { display: flex; justify-content: space-between; align-items: center; min-height: 1.4rem; }
+.es-miniatura-acciones .badge .es-icon { width: .85em; height: .85em; }
+
+/* Miniatura en la lista de laptops */
+.es-mini-lista {
+  width: 3.4rem;
+  height: 2.6rem;
+  flex-shrink: 0;
+  object-fit: cover;
+  border-radius: .45rem;
+  background: #f1f5f9;
+  border: 1px solid var(--es-borde);
+}
+.es-mini-lista-vacia { display: grid; place-items: center; color: #94a3b8; }
+
+/* ---------- Catálogo de laptops en venta ---------- */
+.es-producto { overflow: hidden; height: 100%; }
+.es-producto-foto { position: relative; aspect-ratio: 4 / 3; background: #f1f5f9; }
+.es-producto-foto img { width: 100%; height: 100%; object-fit: cover; }
+.es-producto-foto .es-sin-foto-catalogo { position: absolute; inset: 0; display: grid; place-items: center; color: #94a3b8; }
+.es-producto-foto .es-sin-foto-catalogo .es-icon { width: 2.5rem; height: 2.5rem; }
+.es-producto-precio { font-size: 1.5rem; font-weight: 800; color: var(--es-noche); letter-spacing: -.02em; }
+.es-producto-specs { list-style: none; padding: 0; margin: 0; font-size: .88rem; color: #475569; }
+.es-producto-specs li { display: flex; gap: .4rem; align-items: center; }
+.es-producto-credito { font-size: .68rem; color: #94a3b8; }

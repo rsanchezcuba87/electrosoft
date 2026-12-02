@@ -1,0 +1,182 @@
+@model List<Pieza>
+@{
+    ViewData["Title"] = "Piezas";
+    var categoria = ViewBag.Categoria as CategoriaPieza?;
+    var buscar = ViewBag.Buscar as string;
+    var stockBajo = (bool)ViewBag.StockBajo;
+    var conteos = (Dictionary<CategoriaPieza, int>)ViewBag.Conteos;
+    var esDueno = User.IsInRole(Rol.Dueno);
+    var volver = Context.Request.Path + Context.Request.QueryString;
+
+    var unidades = Model.Sum(p => p.Cantidad);
+    var valorCompra = Model.Sum(p => p.ValorStock);
+    var valorVenta = Model.Sum(p => p.PrecioVenta * p.Cantidad);
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <div>
+        <h1 class="h3 mb-0">Inventario de piezas</h1>
+        <p class="text-secondary mb-0 small">Memorias RAM, discos, pantallas, cargadores y otros repuestos.</p>
+    </div>
+    <a asp-action="Create" asp-route-categoria="@categoria" class="btn btn-primary">@Iconos.Mas Nueva pieza</a>
+</div>
+
+<ul class="nav nav-pills flex-wrap gap-1 mb-3">
+    <li class="nav-item">
+        <a class="nav-link @(categoria is null && !stockBajo ? "active" : "")" asp-action="Index">
+            Todas <span class="badge text-bg-light">@ViewBag.TotalPiezas</span>
+        </a>
+    </li>
+    @foreach (var c in Enum.GetValues<CategoriaPieza>())
+    {
+        <li class="nav-item">
+            <a class="nav-link @(categoria == c ? "active" : "")" asp-action="Index" asp-route-categoria="@c">
+                @Ui.TextoPlural(c) <span class="badge text-bg-light">@conteos.GetValueOrDefault(c)</span>
+            </a>
+        </li>
+    }
+    @if ((int)ViewBag.ConStockBajo > 0)
+    {
+        <li class="nav-item ms-md-auto">
+            <a class="nav-link @(stockBajo ? "active bg-warning text-dark" : "text-warning-emphasis")" asp-action="Index" asp-route-stockBajo="true">
+                ⚠ Stock bajo <span class="badge text-bg-warning">@ViewBag.ConStockBajo</span>
+            </a>
+        </li>
+    }
+</ul>
+
+<form method="get" class="row g-2 mb-3">
+    <input type="hidden" name="categoria" value="@categoria" />
+    <div class="col-md-9">
+        <input type="search" name="buscar" value="@buscar" class="form-control"
+               placeholder="Buscar: «8 GB DDR4», «NVMe», «15.6», «65 W», «T480», proveedor..." aria-label="Buscar" />
+    </div>
+    <div class="col-md-3 d-flex gap-2">
+        <button class="btn btn-outline-primary flex-fill">Buscar</button>
+        <a asp-action="Index" asp-route-categoria="@categoria" class="btn btn-outline-secondary">Limpiar</a>
+    </div>
+</form>
+
+<div class="row g-3 mb-3">
+    <div class="col-6 col-lg-3"><div class="card kpi kpi-azul h-100"><div class="card-body">
+        <span class="kpi-icon">@Iconos.Caja</span>
+        <div class="kpi-label">Unidades</div><div class="kpi-value">@unidades</div>
+        <div class="small text-secondary">@Model.Count tipos de pieza</div>
+    </div></div></div>
+    <div class="col-6 col-lg-3"><div class="card kpi kpi-ambar h-100"><div class="card-body">
+        <span class="kpi-icon">@Iconos.Dinero</span>
+        <div class="kpi-label">Invertido</div><div class="kpi-value">@Ui.Moneda(valorCompra)</div>
+        <div class="small text-secondary">A precio de compra</div>
+    </div></div></div>
+    <div class="col-6 col-lg-3"><div class="card kpi kpi-cian h-100"><div class="card-body">
+        <span class="kpi-icon">@Iconos.Carrito</span>
+        <div class="kpi-label">Valor de venta</div><div class="kpi-value">@Ui.Moneda(valorVenta)</div>
+        <div class="small text-secondary">Si se vende todo</div>
+    </div></div></div>
+    <div class="col-6 col-lg-3"><div class="card kpi kpi-verde h-100"><div class="card-body">
+        <span class="kpi-icon">@Iconos.Tendencia</span>
+        <div class="kpi-label">Ganancia potencial</div>
+        <div class="kpi-value @Ui.ClaseGanancia(valorVenta - valorCompra)">@Ui.Moneda(valorVenta - valorCompra)</div>
+        <div class="small text-secondary">Margen @CalculadoraGanancias.MargenPorcentaje(valorVenta - valorCompra, valorVenta) %</div>
+    </div></div></div>
+</div>
+
+<div class="card">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle">
+            <thead>
+                <tr>
+                    <th>Pieza</th>
+                    @if (categoria is null) { <th>Tipo</th> }
+                    <th class="text-center">Stock</th>
+                    <th class="num">Compra</th>
+                    <th class="num">Precio de venta</th>
+                    <th class="num">Ganancia / ud.</th>
+                    <th class="text-end">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model.Count == 0)
+                {
+                    <tr>
+                        <td colspan="7" class="text-center text-secondary py-5">
+                            @if (string.IsNullOrWhiteSpace(buscar) && !stockBajo)
+                            {
+                                <div>Todavía no hay piezas@(categoria is { } c ? $" de tipo {Ui.Texto(c).ToLower()}" : "").</div>
+                                <a asp-action="Create" asp-route-categoria="@categoria" class="btn btn-sm btn-primary mt-2">@Iconos.Mas Registrar la primera</a>
+                            }
+                            else
+                            {
+                                <div>Ninguna pieza coincide con la búsqueda.</div>
+                            }
+                        </td>
+                    </tr>
+                }
+                @foreach (var p in Model)
+                {
+                    <tr>
+                        <td>
+                            <a asp-action="Edit" asp-route-id="@p.Id" class="fw-semibold">@p.Nombre</a>
+                            @if (p.CompatibleCon is not null)
+                            {
+                                <div class="small text-secondary">Para: @p.CompatibleCon</div>
+                            }
+                            else if (p.Proveedor is not null)
+                            {
+                                <div class="small text-secondary">@p.Proveedor</div>
+                            }
+                        </td>
+                        @if (categoria is null)
+                        {
+                            <td><span class="badge text-bg-light border">@Ui.Texto(p.Categoria)</span></td>
+                        }
+                        <td class="text-center text-nowrap">
+                            <div class="es-stock">
+                                <form asp-action="AjustarStock" asp-route-id="@p.Id" method="post">
+                                    <input type="hidden" name="cambio" value="-1" />
+                                    <input type="hidden" name="volver" value="@volver" />
+                                    <button class="btn btn-sm btn-outline-secondary" title="Quitar una (vendida o usada)" disabled="@(p.Cantidad == 0)">−</button>
+                                </form>
+                                <span class="es-stock-num @(p.StockBajo ? "text-danger" : "")">@p.Cantidad</span>
+                                <form asp-action="AjustarStock" asp-route-id="@p.Id" method="post">
+                                    <input type="hidden" name="cambio" value="1" />
+                                    <input type="hidden" name="volver" value="@volver" />
+                                    <button class="btn btn-sm btn-outline-secondary" title="Añadir una">+</button>
+                                </form>
+                            </div>
+                            @if (p.StockBajo)
+                            {
+                                <div><span class="badge text-bg-warning">@(p.Cantidad == 0 ? "Agotada" : "Stock bajo")</span></div>
+                            }
+                        </td>
+                        <td class="num">@Ui.Moneda(p.PrecioCompra)</td>
+                        <td class="num">
+                            <form asp-action="CambiarPrecio" asp-route-id="@p.Id" method="post" class="input-group input-group-sm es-precio-rapido">
+                                <input type="hidden" name="volver" value="@volver" />
+                                <span class="input-group-text">$</span>
+                                <input type="number" name="precioVenta" value="@p.PrecioVenta.ToString("0.00", System.Globalization.CultureInfo.InvariantCulture)"
+                                       step="0.01" min="0" class="form-control" aria-label="Precio de venta de @p.Nombre" required />
+                                <button class="btn btn-outline-primary" title="Guardar precio">✓</button>
+                            </form>
+                        </td>
+                        <td class="num fw-semibold @Ui.ClaseGanancia(p.GananciaUnidad)">
+                            @Ui.Moneda(p.GananciaUnidad)
+                            <div class="small text-secondary fw-normal">@CalculadoraGanancias.MargenPorcentaje(p.GananciaUnidad, p.PrecioVenta) %</div>
+                        </td>
+                        <td class="text-end text-nowrap">
+                            <a asp-action="Edit" asp-route-id="@p.Id" class="btn btn-sm btn-outline-primary" title="Editar">@Iconos.Editar</a>
+                            @if (esDueno)
+                            {
+                                <a asp-action="Delete" asp-route-id="@p.Id" class="btn btn-sm btn-outline-danger" title="Eliminar">@Iconos.Eliminar</a>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+<p class="small text-secondary mt-2">
+    Usa <strong>−</strong> cuando vendas una pieza o la uses en una reparación, y <strong>+</strong> cuando compres más.
+    Cambia el precio de venta directamente en la tabla y pulsa ✓.
+</p>

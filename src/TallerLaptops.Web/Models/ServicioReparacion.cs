@@ -74,4 +74,8 @@ public class ServicioReparacion
 
     [NotMapped]
     public decimal Ganancia => CalculadoraGanancias.GananciaServicio(this);
+
+    /// <summary>Piezas del inventario usadas en esta reparación.</summary>
+    [Microsoft.AspNetCore.Mvc.ModelBinding.Validation.ValidateNever]
+    public List<PiezaServicio> Piezas { get; set; } = [];
 }

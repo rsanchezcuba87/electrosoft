@@ -1,11 +1,15 @@
 @model Laptop
 @{
     ViewData["Title"] = Model.Descripcion;
+    var fotos = Model.Fotos;
+    var principal = fotos.FirstOrDefault();
+    var piezasConStock = ViewBag.PiezasConStock as List<Pieza> ?? [];
+    var esDueno = User.IsInRole(Rol.Dueno);
 }
 
 <nav aria-label="breadcrumb">
     <ol class="breadcrumb">
-        <li class="breadcrumb-item"><a asp-action="Index">Inventario</a></li>
+        <li class="breadcrumb-item"><a asp-action="Index">Laptops</a></li>
         <li class="breadcrumb-item active" aria-current="page">@Model.Descripcion</li>
     </ol>
 </nav>
@@ -31,6 +35,83 @@
         {
             <a asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-outline-danger">Eliminar</a>
         }
+    </div>
+</div>
+
+<div class="card mb-3">
+    <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <span>@Iconos.Camara Fotos <span class="text-secondary fw-normal">(@fotos.Count)</span></span>
+        @if (Model.Estado == EstadoLaptop.Disponible)
+        {
+            <a asp-action="Catalogo" class="small">Ver en el catálogo →</a>
+        }
+    </div>
+    <div class="card-body">
+        @if (principal is null)
+        {
+            <div class="es-sin-foto mb-3">
+                @Iconos.Camara
+                <div>Esta laptop todavía no tiene fotos. Sube algunas para mostrarla en el catálogo.</div>
+            </div>
+        }
+        else
+        {
+            <div class="es-galeria mb-3">
+                <figure class="es-galeria-grande mb-0">
+                    <img id="foto-grande" src="@Url.Action("Foto", new { id = principal.Id })" alt="Foto de @Model.Descripcion" />
+                    <figcaption id="foto-credito" class="small text-secondary mt-1">
+                        @if (principal.Credito is not null)
+                        {
+                            <text>Foto: @principal.Credito</text>
+                            @if (principal.FuenteUrl is not null) { <text> · </text><a href="@principal.FuenteUrl" target="_blank" rel="noopener">fuente</a> }
+                        }
+                    </figcaption>
+                </figure>
+                <div class="es-galeria-miniaturas">
+                    @foreach (var f in fotos)
+                    {
+                        var url = Url.Action("Foto", new { id = f.Id });
+                        <div class="es-miniatura-caja @(f.EsPrincipal ? "es-principal" : "")">
+                            <button type="button" class="es-miniatura-btn" data-foto="@url"
+                                    data-credito="@(f.Credito is null ? "" : "Foto: " + f.Credito)" data-fuente="@f.FuenteUrl"
+                                    title="Ver esta foto">
+                                <img src="@url" alt="" loading="lazy" />
+                            </button>
+                            <div class="es-miniatura-acciones">
+                                @if (f.EsPrincipal)
+                                {
+                                    <span class="badge text-bg-primary" title="Foto principal: la que se ve en listas y catálogo">@Iconos.Estrella Principal</span>
+                                }
+                                else
+                                {
+                                    <form asp-action="FotoPrincipal" asp-route-id="@f.Id" method="post">
+                                        <button class="btn btn-sm btn-link p-0" title="Usar como foto principal">@Iconos.Estrella</button>
+                                    </form>
+                                }
+                                @if (esDueno)
+                                {
+                                    <form asp-action="EliminarFoto" asp-route-id="@f.Id" method="post">
+                                        <button class="btn btn-sm btn-link text-danger p-0" title="Eliminar foto" data-confirmar="¿Eliminar esta foto?">@Iconos.Eliminar</button>
+                                    </form>
+                                }
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+
+        <form asp-action="SubirFotos" method="post" enctype="multipart/form-data" class="row g-2 align-items-end">
+            <input type="hidden" name="laptopId" value="@Model.Id" />
+            <div class="col-md-9">
+                <label class="form-label small" for="fotos">Añadir fotos (JPG, PNG o WebP · puedes elegir varias · desde el móvil también con la cámara)</label>
+                <input type="file" id="fotos" name="fotos" class="form-control" accept="image/jpeg,image/png,image/webp" multiple required data-reducir-fotos />
+                <div class="form-text" data-estado-fotos></div>
+            </div>
+            <div class="col-md-3">
+                <button class="btn btn-outline-primary w-100">@Iconos.Camara Subir fotos</button>
+            </div>
+        </form>
     </div>
 </div>
 
@@ -122,19 +203,40 @@
                 </table>
             </div>
             <div class="card-body border-top">
-                <form asp-action="AgregarReparacion" method="post" class="row g-2 align-items-end">
+                <form asp-action="AgregarReparacion" method="post" class="row g-2 align-items-end" data-form-pieza>
                     <input type="hidden" name="laptopId" value="@Model.Id" />
+                    <div class="col-md-8">
+                        <label class="form-label small" for="piezaId">Pieza del inventario <span class="text-secondary">(opcional: se descuenta del stock)</span></label>
+                        <select id="piezaId" name="piezaId" class="form-select" data-selector-pieza>
+                            <option value="">— Sin pieza del inventario (mano de obra, pieza comprada aparte...) —</option>
+                            @foreach (var grupo in piezasConStock.GroupBy(p => p.Categoria))
+                            {
+                                <optgroup label="@Ui.TextoPlural(grupo.Key)">
+                                    @foreach (var p in grupo)
+                                    {
+                                        <option value="@p.Id" data-nombre="@p.Nombre" data-costo="@p.PrecioCompra.ToString(System.Globalization.CultureInfo.InvariantCulture)" data-stock="@p.Cantidad">
+                                            @p.Nombre · quedan @p.Cantidad · costo @Ui.Moneda(p.PrecioCompra)
+                                        </option>
+                                    }
+                                </optgroup>
+                            }
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label small" for="cantidadPieza">Unidades</label>
+                        <input type="number" id="cantidadPieza" name="cantidadPieza" value="1" min="1" class="form-control" data-cantidad-pieza disabled />
+                    </div>
                     <div class="col-md-2">
                         <label class="form-label small" for="fecha">Fecha</label>
                         <input type="date" id="fecha" name="fecha" value="@DateTime.Today.ToString("yyyy-MM-dd")" class="form-control" />
                     </div>
-                    <div class="col-md-6">
+                    <div class="col-md-8">
                         <label class="form-label small" for="descripcion">Descripción</label>
-                        <input id="descripcion" name="descripcion" class="form-control" placeholder="Cambio de batería, pantalla, teclado..." required maxlength="200" />
+                        <input id="descripcion" name="descripcion" class="form-control" placeholder="Cambio de batería, pantalla, teclado..." maxlength="200" data-descripcion-pieza />
                     </div>
                     <div class="col-md-2">
                         <label class="form-label small" for="costo">Costo</label>
-                        <input type="number" id="costo" name="costo" step="0.01" min="0" class="form-control" required />
+                        <input type="number" id="costo" name="costo" step="0.01" min="0" class="form-control" data-costo-pieza />
                     </div>
                     <div class="col-md-2">
                         <button class="btn btn-outline-primary w-100">+ Agregar</button>

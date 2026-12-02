@@ -13,10 +13,47 @@ public class TallerContext(DbContextOptions<TallerContext> options) : IdentityDb
     public DbSet<ReclamoGarantia> ReclamosGarantia => Set<ReclamoGarantia>();
     public DbSet<ServicioReparacion> Servicios => Set<ServicioReparacion>();
     public DbSet<Cliente> Clientes => Set<Cliente>();
+    public DbSet<Pieza> Piezas => Set<Pieza>();
+    public DbSet<PiezaServicio> PiezasServicio => Set<PiezaServicio>();
+    public DbSet<FotoLaptop> FotosLaptop => Set<FotoLaptop>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         base.OnModelCreating(modelBuilder); // tablas de Identity
+
+        // Piezas: los tipos se guardan como texto ("DDR4", "M2Nvme"...) para que la tabla sea legible.
+        modelBuilder.Entity<Pieza>(e =>
+        {
+            e.Property(p => p.Categoria).HasConversion<string>().HasMaxLength(20);
+            e.Property(p => p.TipoRam).HasConversion<string>().HasMaxLength(10);
+            e.Property(p => p.TipoDisco).HasConversion<string>().HasMaxLength(10);
+            e.Property(p => p.TipoPantalla).HasConversion<string>().HasMaxLength(12);
+            e.HasIndex(p => p.Categoria);
+        });
+
+        // Si se elimina una pieza del inventario, las reparaciones que la usaron se conservan (sin enlace).
+        modelBuilder.Entity<Reparacion>()
+            .HasOne(r => r.Pieza).WithMany()
+            .HasForeignKey(r => r.PiezaId)
+            .OnDelete(DeleteBehavior.SetNull);
+
+        modelBuilder.Entity<PiezaServicio>(e =>
+        {
+            e.HasOne(ps => ps.Servicio).WithMany(s => s.Piezas)
+             .HasForeignKey(ps => ps.ServicioId)
+             .OnDelete(DeleteBehavior.Cascade);
+            e.HasOne(ps => ps.Pieza).WithMany()
+             .HasForeignKey(ps => ps.PiezaId)
+             .OnDelete(DeleteBehavior.SetNull);
+        });
+
+        modelBuilder.Entity<FotoLaptop>(e =>
+        {
+            e.HasOne(f => f.Laptop).WithMany(l => l.Fotos)
+             .HasForeignKey(f => f.LaptopId)
+             .OnDelete(DeleteBehavior.Cascade);
+            e.HasIndex(f => new { f.LaptopId, f.EsPrincipal });
+        });
 
         modelBuilder.Entity<Cliente>(e =>
         {

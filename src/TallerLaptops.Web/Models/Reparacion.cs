@@ -27,4 +27,13 @@ public class Reparacion
     [Range(0.0, 100000.0, ErrorMessage = "Ingrese un costo válido.")]
     [Column(TypeName = "decimal(10,2)")]
     public decimal Costo { get; set; }
+
+    /// <summary>Pieza del inventario instalada en esta reparación (si se usó una). Se descontó del stock.</summary>
+    public int? PiezaId { get; set; }
+
+    [ValidateNever]
+    public Pieza? Pieza { get; set; }
+
+    /// <summary>Unidades de la pieza usadas (se devuelven al stock si se elimina la reparación).</summary>
+    public int? CantidadPieza { get; set; }
 }

@@ -17,7 +17,7 @@
         string Activo(string c) => c == controlador ? "active" : "";
     }
     <header>
-        <nav class="navbar navbar-expand-lg navbar-dark es-navbar">
+        <nav class="navbar navbar-expand-xl navbar-dark es-navbar">
             <div class="container">
                 <a class="navbar-brand es-brand" asp-controller="Home" asp-action="Index">
                     <img src="~/img/logo.svg" width="42" height="42" alt="" />
@@ -31,14 +31,15 @@
                     <span class="navbar-toggler-icon"></span>
                 </button>
                 <div class="collapse navbar-collapse" id="menu">
-                    <ul class="navbar-nav ms-auto gap-lg-1">
+                    <ul class="navbar-nav ms-auto gap-xl-1">
                         <li class="nav-item"><a class="nav-link @Activo("Home")" asp-controller="Home" asp-action="Index">@Iconos.Panel Panel</a></li>
-                        <li class="nav-item"><a class="nav-link @Activo("Laptops")" asp-controller="Laptops" asp-action="Index">@Iconos.Laptop Inventario</a></li>
+                        <li class="nav-item"><a class="nav-link @Activo("Laptops")" asp-controller="Laptops" asp-action="Index">@Iconos.Laptop Laptops</a></li>
+                        <li class="nav-item"><a class="nav-link @Activo("Piezas")" asp-controller="Piezas" asp-action="Index">@Iconos.Chip Piezas</a></li>
                         <li class="nav-item"><a class="nav-link @Activo("Ventas")" asp-controller="Ventas" asp-action="Index">@Iconos.Carrito Ventas</a></li>
                         <li class="nav-item"><a class="nav-link @Activo("Garantias")" asp-controller="Garantias" asp-action="Index">@Iconos.Escudo Garantías</a></li>
                         <li class="nav-item"><a class="nav-link @Activo("Servicios")" asp-controller="Servicios" asp-action="Index">@Iconos.Herramienta Servicios</a></li>
                         <li class="nav-item"><a class="nav-link @Activo("Clientes")" asp-controller="Clientes" asp-action="Index">@Iconos.Usuarios Clientes</a></li>
-                        <li class="nav-item dropdown ms-lg-2">
+                        <li class="nav-item dropdown ms-xl-2">
                             <button class="btn es-btn-nuevo dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
                                 @Iconos.Mas Nuevo
                             </button>
@@ -63,6 +64,12 @@
                                     </a>
                                 </li>
                                 <li>
+                                    <a class="dropdown-item" asp-controller="Piezas" asp-action="Create">
+                                        <span class="es-menu-icono kpi-ambar">@Iconos.Chip</span>
+                                        <span><strong>Pieza o repuesto</strong><small>RAM, disco, pantalla, cargador...</small></span>
+                                    </a>
+                                </li>
+                                <li>
                                     <a class="dropdown-item" asp-controller="Clientes" asp-action="Create">
                                         <span class="es-menu-icono kpi-cian">@Iconos.UsuarioMas</span>
                                         <span><strong>Cliente</strong><small>Dar de alta sus datos de contacto</small></span>
@@ -74,7 +81,7 @@
                         {
                             var nombreUsuario = User.Identity.Name ?? "";
                             var esDueno = User.IsInRole(Rol.Dueno);
-                            <li class="nav-item dropdown ms-lg-2 mt-2 mt-lg-0">
+                            <li class="nav-item dropdown ms-xl-2 mt-2 mt-xl-0">
                                 <button class="btn es-usuario-btn dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
                                     <span class="es-avatar">@(nombreUsuario.Length > 0 ? char.ToUpperInvariant(nombreUsuario[0]) : '?')</span>
                                     <span class="text-start">

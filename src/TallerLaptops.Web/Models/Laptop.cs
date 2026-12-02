@@ -69,6 +69,10 @@ public class Laptop
     [ValidateNever]
     public Venta? Venta { get; set; }
 
+    /// <summary>Fotos de la laptop. No se cargan en las listas (pesan); se consultan aparte.</summary>
+    [ValidateNever]
+    public List<FotoLaptop> Fotos { get; set; } = [];
+
     [NotMapped]
     public string Descripcion => $"{Marca} {Modelo}";
 

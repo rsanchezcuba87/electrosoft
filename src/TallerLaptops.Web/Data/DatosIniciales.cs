@@ -195,4 +195,85 @@ public static class DatosIniciales
 
         db.SaveChanges();
     }
+
+    /// <summary>
+    /// Piezas de ejemplo. Se cargan una sola vez: cuando se crea la tabla de piezas (migración «Piezas»),
+    /// así que si después se borran no vuelven a aparecer.
+    /// </summary>
+    public static void SembrarPiezas(TallerContext db)
+    {
+        if (db.Piezas.Any()) return;
+
+        var hoy = DateTime.Today;
+        const string mula = "Mula desde Miami", panama = "Importación Panamá", revolico = "Revolico",
+                     desarme = "Desarmada de laptop del taller";
+
+        Pieza Ram(string marca, int gb, TipoRam tipo, int mhz, int cantidad, decimal compra, decimal venta, string proveedor, int dias) => new()
+        {
+            Categoria = CategoriaPieza.Ram, Marca = marca, CapacidadGb = gb, TipoRam = tipo, VelocidadMhz = mhz,
+            Descripcion = "SODIMM", Cantidad = cantidad, StockMinimo = 2, PrecioCompra = compra, PrecioVenta = venta,
+            Proveedor = proveedor, FechaCompra = hoy.AddDays(-dias)
+        };
+        Pieza Disco(string marca, int gb, TipoDisco tipo, string? modelo, int cantidad, decimal compra, decimal venta, string proveedor, int dias) => new()
+        {
+            Categoria = CategoriaPieza.Disco, Marca = marca, CapacidadGb = gb, TipoDisco = tipo, Descripcion = modelo,
+            Cantidad = cantidad, StockMinimo = 1, PrecioCompra = compra, PrecioVenta = venta,
+            Proveedor = proveedor, FechaCompra = hoy.AddDays(-dias)
+        };
+        Pieza Pantalla(decimal pulgadas, TipoPantalla tipo, string resolucion, string conector, string? compatible,
+                       int cantidad, decimal compra, decimal venta, int dias) => new()
+        {
+            Categoria = CategoriaPieza.Pantalla, Marca = "BOE", TamanoPulgadas = pulgadas, TipoPantalla = tipo,
+            Resolucion = resolucion, Conector = conector, CompatibleCon = compatible, Cantidad = cantidad, StockMinimo = 1,
+            PrecioCompra = compra, PrecioVenta = venta, Proveedor = panama, FechaCompra = hoy.AddDays(-dias)
+        };
+        Pieza Cargador(string marca, int watts, string conector, string compatible, int cantidad, decimal compra, decimal venta, int dias) => new()
+        {
+            Categoria = CategoriaPieza.Cargador, Marca = marca, PotenciaW = watts, Conector = conector, CompatibleCon = compatible,
+            Cantidad = cantidad, StockMinimo = 2, PrecioCompra = compra, PrecioVenta = venta, Proveedor = mula,
+            FechaCompra = hoy.AddDays(-dias), Notas = "Recomendar protector de voltaje al venderlo."
+        };
+
+        db.Piezas.AddRange(
+            Ram("Kingston", 8, TipoRam.DDR4, 3200, 6, 14, 25, mula, 40),
+            Ram("Crucial", 16, TipoRam.DDR4, 3200, 3, 28, 45, mula, 40),
+            Ram("SK Hynix", 4, TipoRam.DDR3L, 1600, 5, 5, 12, desarme, 90),
+            Ram("Samsung", 8, TipoRam.DDR3, 1600, 2, 7, 15, revolico, 75),
+            Ram("Kingston", 16, TipoRam.DDR5, 4800, 1, 38, 60, panama, 12),
+
+            Disco("Kingston", 480, TipoDisco.SsdSata, "A400", 4, 24, 40, mula, 35),
+            Disco("Samsung", 512, TipoDisco.M2Nvme, "980", 3, 38, 60, panama, 20),
+            Disco("Western Digital", 1000, TipoDisco.M2Nvme, "SN770", 1, 62, 95, panama, 20),
+            Disco("Crucial", 256, TipoDisco.M2Sata, "MX500", 2, 18, 32, mula, 55),
+            Disco("Toshiba", 500, TipoDisco.HddSata, null, 3, 6, 15, desarme, 100),
+
+            Pantalla(15.6m, TipoPantalla.IPS, "FHD 1920x1080", "30 pines eDP", "Dell Latitude 5490, HP 250 G8", 2, 45, 80, 28),
+            Pantalla(14m, TipoPantalla.IPS, "FHD 1920x1080", "30 pines eDP", "ThinkPad T480, T470", 1, 50, 90, 28),
+            Pantalla(15.6m, TipoPantalla.TN, "HD 1366x768", "30 pines eDP", "IdeaPad 330, HP 240 G7", 3, 30, 55, 60),
+            Pantalla(13.3m, TipoPantalla.IpsTactil, "FHD 1920x1080", "40 pines eDP", "HP Envy x360", 0, 70, 120, 70),
+
+            Cargador("Dell", 65, "Punta 4.5 mm (HP/Dell)", "Dell Latitude / Inspiron", 4, 9, 20, 30),
+            Cargador("Lenovo", 65, "Rectangular (Lenovo)", "ThinkPad T470, T480, IdeaPad", 3, 9, 20, 30),
+            Cargador("HP", 45, "Punta 4.5 mm (HP/Dell)", "HP 240, 250, ProBook", 1, 8, 18, 30),
+            Cargador("Genérico", 65, "USB-C", "Cualquier laptop con carga USB-C", 5, 10, 22, 15),
+
+            new Pieza
+            {
+                Categoria = CategoriaPieza.Otra, Marca = "Dell", Descripcion = "Batería 42 Wh (3 celdas) Latitude 5490",
+                Cantidad = 2, StockMinimo = 1, PrecioCompra = 22, PrecioVenta = 40, Proveedor = mula, FechaCompra = hoy.AddDays(-25)
+            },
+            new Pieza
+            {
+                Categoria = CategoriaPieza.Otra, Marca = "Lenovo", Descripcion = "Teclado en español ThinkPad T480",
+                CompatibleCon = "ThinkPad T480, T470", Cantidad = 1, StockMinimo = 1, PrecioCompra = 15, PrecioVenta = 30,
+                Proveedor = panama, FechaCompra = hoy.AddDays(-45)
+            },
+            new Pieza
+            {
+                Categoria = CategoriaPieza.Otra, Descripcion = "Pasta térmica Arctic MX-4 (4 g)",
+                Cantidad = 6, StockMinimo = 2, PrecioCompra = 4, PrecioVenta = 8, Proveedor = mula, FechaCompra = hoy.AddDays(-50)
+            });
+
+        db.SaveChanges();
+    }
 }

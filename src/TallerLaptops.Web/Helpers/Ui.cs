@@ -61,4 +61,42 @@ public static class Ui
         EstadoGarantia.PorVencer => "text-bg-warning",
         _ => "text-bg-danger"
     };
+
+    // ---------- Piezas ----------
+
+    public static string Texto(CategoriaPieza c) => c switch
+    {
+        CategoriaPieza.Ram => "Memoria RAM",
+        CategoriaPieza.Disco => "Disco",
+        CategoriaPieza.Pantalla => "Pantalla",
+        CategoriaPieza.Cargador => "Cargador",
+        _ => "Otra"
+    };
+
+    public static string TextoPlural(CategoriaPieza c) => c switch
+    {
+        CategoriaPieza.Ram => "Memorias RAM",
+        CategoriaPieza.Disco => "Discos",
+        CategoriaPieza.Pantalla => "Pantallas",
+        CategoriaPieza.Cargador => "Cargadores",
+        _ => "Otras piezas"
+    };
+
+    public static string Texto(TipoDisco t) => t switch
+    {
+        TipoDisco.HddSata => "HDD SATA 2.5\"",
+        TipoDisco.SsdSata => "SSD SATA 2.5\"",
+        TipoDisco.M2Sata => "M.2 SATA",
+        TipoDisco.M2Nvme => "M.2 NVMe",
+        _ => t.ToString()
+    };
+
+    public static string Texto(TipoPantalla t) => t switch
+    {
+        TipoPantalla.TN => "TN",
+        TipoPantalla.IPS => "IPS",
+        TipoPantalla.OLED => "OLED",
+        TipoPantalla.IpsTactil => "IPS táctil",
+        _ => t.ToString()
+    };
 }

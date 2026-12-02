@@ -94,8 +94,13 @@ try
     using (var scope = app.Services.CreateScope())
     {
         var db = scope.ServiceProvider.GetRequiredService<TallerContext>();
+        var pendientes = db.Database.GetPendingMigrations().ToList();
         db.Database.Migrate(); // aplica las migraciones pendientes (carpeta Migrations) sin borrar datos
         DatosIniciales.Sembrar(db);
+
+        // Piezas de ejemplo: solo cuando se acaba de crear su tabla.
+        if (pendientes.Any(m => m.EndsWith("_Piezas")))
+            DatosIniciales.SembrarPiezas(db);
 
         var roles = scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
         foreach (var rol in Rol.Todos)

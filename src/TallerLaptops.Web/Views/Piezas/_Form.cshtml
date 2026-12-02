@@ -1,0 +1,195 @@
+@model Pieza
+@{
+    var iconos = new Dictionary<CategoriaPieza, Microsoft.AspNetCore.Html.HtmlString>
+    {
+        [CategoriaPieza.Ram] = Iconos.Chip,
+        [CategoriaPieza.Disco] = Iconos.Disco,
+        [CategoriaPieza.Pantalla] = Iconos.Laptop,
+        [CategoriaPieza.Cargador] = Iconos.Rayo,
+        [CategoriaPieza.Otra] = Iconos.Caja,
+    };
+}
+
+<div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+<label class="form-label fw-semibold">¿Qué tipo de pieza es?</label>
+<div class="es-tipos-pieza mb-4" role="radiogroup" aria-label="Tipo de pieza">
+    @foreach (var c in Enum.GetValues<CategoriaPieza>())
+    {
+        <input type="radio" class="btn-check" name="Categoria" id="cat-@c" value="@c" checked="@(Model.Categoria == c)" data-categoria-pieza />
+        <label class="es-tipo-pieza" for="cat-@c">
+            <span class="es-menu-icono kpi-azul">@iconos[c]</span>
+            @Ui.Texto(c)
+        </label>
+    }
+</div>
+
+<div class="row g-3">
+    <div class="col-md-4">
+        <label asp-for="Marca" class="form-label"></label>
+        <input asp-for="Marca" class="form-control" list="marcas" placeholder="Ej.: Kingston, Samsung, Dell" />
+        <datalist id="marcas">
+            <option>Kingston</option><option>Crucial</option><option>Samsung</option><option>SK Hynix</option>
+            <option>Micron</option><option>Western Digital</option><option>Seagate</option><option>Toshiba</option>
+            <option>Kioxia</option><option>LG</option><option>AU Optronics</option><option>BOE</option>
+            <option>Dell</option><option>HP</option><option>Lenovo</option><option>Asus</option><option>Acer</option><option>Apple</option>
+        </datalist>
+        <span asp-validation-for="Marca" class="text-danger small"></span>
+    </div>
+    <div class="col-md-8">
+        <label asp-for="Descripcion" class="form-label"></label>
+        <input asp-for="Descripcion" class="form-control" placeholder="Modelo o detalle (opcional, salvo en «Otra»)" />
+        <span asp-validation-for="Descripcion" class="text-danger small"></span>
+    </div>
+
+    @* ---------- RAM y discos ---------- *@
+    <div class="col-md-4" data-solo-para="Ram Disco">
+        <label asp-for="CapacidadGb" class="form-label"></label>
+        <input asp-for="CapacidadGb" type="number" min="1" class="form-control" list="capacidades" placeholder="Ej.: 8, 16, 512" />
+        <datalist id="capacidades">
+            <option value="4"></option><option value="8"></option><option value="16"></option><option value="32"></option>
+            <option value="128"></option><option value="256"></option><option value="500"></option><option value="512"></option>
+            <option value="1000"></option><option value="2000"></option>
+        </datalist>
+        <div class="form-text" data-solo-para="Disco">Para 1 TB escribe 1000.</div>
+        <span asp-validation-for="CapacidadGb" class="text-danger small"></span>
+    </div>
+
+    <div class="col-md-4" data-solo-para="Ram">
+        <label asp-for="TipoRam" class="form-label"></label>
+        <select asp-for="TipoRam" class="form-select">
+            <option value="">— Elige —</option>
+            @foreach (var t in Enum.GetValues<TipoRam>())
+            {
+                <option value="@t">@t</option>
+            }
+        </select>
+        <span asp-validation-for="TipoRam" class="text-danger small"></span>
+    </div>
+    <div class="col-md-4" data-solo-para="Ram">
+        <label asp-for="VelocidadMhz" class="form-label"></label> <span class="text-secondary small">(opcional)</span>
+        <input asp-for="VelocidadMhz" type="number" class="form-control" list="velocidades" placeholder="Ej.: 3200" />
+        <datalist id="velocidades">
+            <option value="1600"></option><option value="2400"></option><option value="2666"></option>
+            <option value="3200"></option><option value="4800"></option><option value="5600"></option>
+        </datalist>
+        <span asp-validation-for="VelocidadMhz" class="text-danger small"></span>
+    </div>
+
+    <div class="col-md-4" data-solo-para="Disco">
+        <label asp-for="TipoDisco" class="form-label"></label>
+        <select asp-for="TipoDisco" class="form-select">
+            <option value="">— Elige —</option>
+            @foreach (var t in Enum.GetValues<TipoDisco>())
+            {
+                <option value="@t">@Ui.Texto(t)</option>
+            }
+        </select>
+        <div class="form-text">Los «Ultra M.2» son M.2 NVMe.</div>
+        <span asp-validation-for="TipoDisco" class="text-danger small"></span>
+    </div>
+
+    @* ---------- Pantallas ---------- *@
+    <div class="col-md-3" data-solo-para="Pantalla">
+        <label asp-for="TamanoPulgadas" class="form-label"></label>
+        <input asp-for="TamanoPulgadas" type="number" step="0.1" min="7" max="21" class="form-control" list="tamanos" placeholder="Ej.: 15.6" />
+        <datalist id="tamanos">
+            <option value="11.6"></option><option value="12.5"></option><option value="13.3"></option>
+            <option value="14"></option><option value="15.6"></option><option value="17.3"></option>
+        </datalist>
+        <span asp-validation-for="TamanoPulgadas" class="text-danger small"></span>
+    </div>
+    <div class="col-md-3" data-solo-para="Pantalla">
+        <label asp-for="TipoPantalla" class="form-label"></label>
+        <select asp-for="TipoPantalla" class="form-select">
+            <option value="">— Elige —</option>
+            @foreach (var t in Enum.GetValues<TipoPantalla>())
+            {
+                <option value="@t">@Ui.Texto(t)</option>
+            }
+        </select>
+    </div>
+    <div class="col-md-3" data-solo-para="Pantalla">
+        <label asp-for="Resolucion" class="form-label"></label>
+        <input asp-for="Resolucion" class="form-control" list="resoluciones" placeholder="Ej.: FHD" />
+        <datalist id="resoluciones">
+            <option value="HD 1366x768"></option><option value="FHD 1920x1080"></option>
+            <option value="QHD 2560x1440"></option><option value="4K 3840x2160"></option>
+        </datalist>
+    </div>
+
+    @* ---------- Pantallas y cargadores ---------- *@
+    <div class="col-md-3" data-solo-para="Pantalla Cargador">
+        <label asp-for="Conector" class="form-label"></label>
+        <input asp-for="Conector" class="form-control" list="conectores" placeholder="Ej.: 30 pines eDP / USB-C" />
+        <datalist id="conectores">
+            <option value="30 pines eDP"></option><option value="40 pines eDP"></option><option value="40 pines LVDS"></option>
+            <option value="USB-C"></option><option value="Punta 4.5 mm (HP/Dell)"></option><option value="Punta 7.4 mm (HP/Dell)"></option>
+            <option value="Rectangular (Lenovo)"></option><option value="Punta 5.5 mm (Asus/Acer)"></option><option value="MagSafe 2 (Apple)"></option>
+        </datalist>
+    </div>
+
+    @* ---------- Cargadores ---------- *@
+    <div class="col-md-3" data-solo-para="Cargador">
+        <label asp-for="PotenciaW" class="form-label"></label>
+        <input asp-for="PotenciaW" type="number" min="5" class="form-control" list="potencias" placeholder="Ej.: 65" />
+        <datalist id="potencias">
+            <option value="45"></option><option value="65"></option><option value="90"></option><option value="130"></option>
+        </datalist>
+        <span asp-validation-for="PotenciaW" class="text-danger small"></span>
+    </div>
+
+    <div class="col-md-6">
+        <label asp-for="CompatibleCon" class="form-label"></label> <span class="text-secondary small">(opcional)</span>
+        <input asp-for="CompatibleCon" class="form-control" placeholder="Ej.: Dell Latitude 5490, ThinkPad T480" />
+    </div>
+
+    @* ---------- Stock y precios ---------- *@
+    <div class="col-12"><hr class="my-1" /><div class="fw-semibold">Stock y precios</div></div>
+
+    <div class="col-6 col-md-3">
+        <label asp-for="Cantidad" class="form-label"></label>
+        <input asp-for="Cantidad" type="number" min="0" class="form-control" />
+        <span asp-validation-for="Cantidad" class="text-danger small"></span>
+    </div>
+    <div class="col-6 col-md-3">
+        <label asp-for="StockMinimo" class="form-label"></label>
+        <input asp-for="StockMinimo" type="number" min="0" class="form-control" />
+        <div class="form-text">Se marca «stock bajo» al llegar a esta cantidad.</div>
+    </div>
+    <div class="col-6 col-md-3">
+        <label asp-for="PrecioCompra" class="form-label"></label>
+        <div class="input-group">
+            <span class="input-group-text">$</span>
+            <input asp-for="PrecioCompra" type="number" step="0.01" min="0" class="form-control" data-precio-compra />
+        </div>
+        <span asp-validation-for="PrecioCompra" class="text-danger small"></span>
+    </div>
+    <div class="col-6 col-md-3">
+        <label asp-for="PrecioVenta" class="form-label"></label>
+        <div class="input-group">
+            <span class="input-group-text">$</span>
+            <input asp-for="PrecioVenta" type="number" step="0.01" min="0" class="form-control" data-precio-venta />
+        </div>
+        <div class="form-text" data-ganancia-pieza></div>
+        <span asp-validation-for="PrecioVenta" class="text-danger small"></span>
+    </div>
+
+    <div class="col-md-5">
+        <label asp-for="Proveedor" class="form-label"></label> <span class="text-secondary small">(opcional)</span>
+        <input asp-for="Proveedor" class="form-control" list="proveedores" placeholder="Ej.: Mula desde Miami" />
+        <datalist id="proveedores">
+            <option>Mula desde Miami</option><option>Importación Panamá</option><option>Revolico</option>
+            <option>Lote MIPYME (Centro Habana)</option><option>Desarmada de laptop del taller</option>
+        </datalist>
+    </div>
+    <div class="col-md-3">
+        <label asp-for="FechaCompra" class="form-label"></label>
+        <input asp-for="FechaCompra" class="form-control" />
+        <span asp-validation-for="FechaCompra" class="text-danger small"></span>
+    </div>
+    <div class="col-md-4">
+        <label asp-for="Notas" class="form-label"></label> <span class="text-secondary small">(opcional)</span>
+        <input asp-for="Notas" class="form-control" />
+    </div>
+</div>

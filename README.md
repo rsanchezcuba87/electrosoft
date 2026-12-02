@@ -14,10 +14,11 @@ y el historial de cada cliente.
 | Módulo | Qué hace |
 |---|---|
 | **Panel** | Ganancia, ingresos y margen del mes (ventas + servicios). Capital invertido en stock, ganancia potencial, resumen de los últimos 6 meses, garantías por vencer, stock que lleva más de 60 días sin venderse y acciones rápidas. |
-| **Inventario** | Registro de laptops compradas (specs, serie, proveedor, precio). Ciclo de estados *En reparación → Disponible → Vendida*. Historial de reparaciones por equipo, que suman al costo real. Búsqueda y filtros. |
+| **Laptops** | Registro de laptops compradas (specs, serie, proveedor, precio). Ciclo de estados *En reparación → Disponible → Vendida*. Historial de reparaciones por equipo, que suman al costo real. Búsqueda y filtros. **Fotos** por laptop (galería, foto principal, subida desde PC o móvil con reducción automática de tamaño) y **catálogo** de laptops en venta. Las reparaciones pueden usar una pieza del inventario, que se descuenta del stock. |
+| **Piezas** | Inventario de repuestos por tipo: memorias RAM (capacidad, DDR3/DDR3L/DDR4/DDR5, velocidad), discos (capacidad, HDD/SSD SATA, M.2 SATA, M.2 NVMe), pantallas (tamaño, panel, resolución, conector), cargadores (potencia, conector) y otras. Stock con botones +/−, aviso de stock bajo, precio de compra y de venta (editable desde la lista), ganancia por unidad y valor total del inventario. |
 | **Ventas** | Venta de laptops disponibles con cliente, método de pago (efectivo, Zelle, transferencia, tarjeta) y garantía. Cálculo automático de la ganancia neta. Anulación de ventas (devolución), que devuelve la laptop al inventario. |
 | **Garantías** | Vista unificada de garantías de ventas y de servicios: *Vigente / Por vencer (≤ 15 días) / Vencida*. Registro de reclamos; su costo se descuenta de la ganancia de la venta. |
-| **Servicios** | Reparaciones a equipos de clientes, con flujo *Recibido → En proceso → Listo → Entregado*, costo de repuestos, precio cobrado y garantía desde la entrega. |
+| **Servicios** | Reparaciones a equipos de clientes, con flujo *Recibido → En proceso → Listo → Entregado*, costo de repuestos, precio cobrado y garantía desde la entrega. Las piezas del inventario usadas se descuentan del stock y suman su costo y su precio automáticamente. |
 | **Clientes** | Alta, edición y baja de clientes, con ficha e historial de compras y reparaciones y total gastado. Al vender o recibir un equipo se elige un cliente existente o se da de alta automáticamente, sin duplicados (se detectan por teléfono). |
 | **Usuarios** | Inicio de sesión con roles *Dueño* y *Técnico*. Gestión de usuarios, desactivación y cambio de contraseña. |
 
@@ -43,6 +44,7 @@ y el historial de cada cliente.
 - Validación antiforgery global en todos los POST, `[Bind]` con lista explícita de campos para evitar *overposting*, y
   validación en cliente y servidor.
 - La contraseña de la base de datos no está en el código: se guarda con `dotnet user-secrets`.
+- **Fotos:** se valida el contenido real del archivo (JPEG, PNG o WebP), no la extensión; máximo 8 MB por foto y 12 por laptop; solo se sirven con sesión iniciada.
 
 ### Logs y auditoría (NLog)
 
@@ -93,15 +95,15 @@ quién entra, y la cuenta inicial del dueño nunca se puede crear a través del 
 dotnet test
 ```
 
-30 tests unitarios sobre el cálculo de ganancias, márgenes, estados de garantía (incluidos los casos límite), los reportes
-mensuales y la detección de peticiones locales (protección de la cuenta inicial).
+37 tests unitarios sobre el cálculo de ganancias, márgenes, estados de garantía (incluidos los casos límite), los reportes,
+la detección de peticiones locales (protección de la cuenta inicial) y la validación de fotos subidas.
 
 ## Estructura
 
 ```
 src/TallerLaptops.Web
-├── Controllers/     Home (panel), Laptops, Ventas, Garantias, Servicios, Clientes, Cuenta (login), Usuarios
-├── Models/          Entidades: Laptop, Reparacion, Venta, ReclamoGarantia, ServicioReparacion, Cliente, Usuario
+├── Controllers/     Home (panel), Laptops, Piezas, Ventas, Garantias, Servicios, Clientes, Cuenta (login), Usuarios
+├── Models/          Entidades: Laptop, FotoLaptop, Reparacion, Pieza, PiezaServicio, Venta, ReclamoGarantia, ServicioReparacion, Cliente, Usuario
 ├── Data/            TallerContext (EF Core + Identity) y datos iniciales
 ├── Services/        Lógica de negocio: CalculadoraGanancias, GarantiaHelper, Reportes, ClientesService, Auditoria
 ├── ViewModels/      Modelos para el panel, garantías y formularios de cuenta
@@ -128,6 +130,12 @@ tests/TallerLaptops.Tests   Tests unitarios (xUnit)
 - **Integridad:** relación 1 a 1 laptop–venta y cliente–ventas/servicios con `DeleteBehavior.Restrict`, y estados como texto
   en la base de datos para que sea legible.
 - Interfaz en español con cultura `es-MX` (moneda `$`, fechas `dd/MM/yyyy`).
+
+## Créditos de las fotos de ejemplo
+
+Las fotos de ejemplo de las laptops son de [Wikimedia Commons](https://commons.wikimedia.org) con licencias libres
+(CC0, CC BY y CC BY-SA). Cada foto muestra en la web su autor, su licencia y un enlace a su página de origen. Cuando la
+foto no es exactamente del mismo modelo, se indica como «foto de referencia».
 
 ## Posibles mejoras
 

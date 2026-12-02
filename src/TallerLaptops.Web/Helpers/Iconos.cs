@@ -49,6 +49,29 @@ public static class Iconos
     public static readonly HtmlString Rayo = Svg(
         "<polygon points=\"13 2 3 14 12 14 11 22 21 10 12 10 13 2\"/>");
 
+    public static readonly HtmlString Chip = Svg(
+        "<rect x=\"4\" y=\"4\" width=\"16\" height=\"16\" rx=\"2\"/><rect x=\"9\" y=\"9\" width=\"6\" height=\"6\"/>" +
+        "<line x1=\"9\" y1=\"1\" x2=\"9\" y2=\"4\"/><line x1=\"15\" y1=\"1\" x2=\"15\" y2=\"4\"/>" +
+        "<line x1=\"9\" y1=\"20\" x2=\"9\" y2=\"23\"/><line x1=\"15\" y1=\"20\" x2=\"15\" y2=\"23\"/>" +
+        "<line x1=\"20\" y1=\"9\" x2=\"23\" y2=\"9\"/><line x1=\"20\" y1=\"14\" x2=\"23\" y2=\"14\"/>" +
+        "<line x1=\"1\" y1=\"9\" x2=\"4\" y2=\"9\"/><line x1=\"1\" y1=\"14\" x2=\"4\" y2=\"14\"/>");
+
+    public static readonly HtmlString Disco = Svg(
+        "<line x1=\"22\" y1=\"12\" x2=\"2\" y2=\"12\"/>" +
+        "<path d=\"M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z\"/>" +
+        "<line x1=\"6\" y1=\"16\" x2=\"6.01\" y2=\"16\"/><line x1=\"10\" y1=\"16\" x2=\"10.01\" y2=\"16\"/>");
+
+    public static readonly HtmlString Camara = Svg(
+        "<path d=\"M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z\"/>" +
+        "<circle cx=\"12\" cy=\"13\" r=\"4\"/>");
+
+    public static readonly HtmlString Estrella = Svg(
+        "<polygon points=\"12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2\"/>");
+
+    public static readonly HtmlString Tienda = Svg(
+        "<path d=\"M3 9l1.5-5h15L21 9\"/><path d=\"M3 9h18v2a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0z\"/>" +
+        "<path d=\"M5 13v8h14v-8\"/><path d=\"M10 21v-5h4v5\"/>");
+
     public static readonly HtmlString Usuarios = Svg(
         "<path d=\"M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2\"/><circle cx=\"9\" cy=\"7\" r=\"4\"/>" +
         "<path d=\"M23 21v-2a4 4 0 0 0-3-3.87\"/><path d=\"M16 3.13a4 4 0 0 1 0 7.75\"/>");

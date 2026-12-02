@@ -62,10 +62,70 @@ public class ServiciosController(TallerContext db, Auditoria auditoria) : Contro
 
     public async Task<IActionResult> Edit(int id)
     {
-        var servicio = await db.Servicios.FindAsync(id);
+        var servicio = await db.Servicios.Include(s => s.Piezas).FirstOrDefaultAsync(s => s.Id == id);
         if (servicio is null) return NotFound();
         await CargarClientesAsync();
         return View(servicio);
+    }
+
+    /// <summary>
+    /// Usa una pieza del inventario en este servicio: se descuenta del stock, su precio de compra se suma
+    /// al costo de repuestos y su precio de venta al precio cobrado (que se puede ajustar después).
+    /// </summary>
+    [HttpPost]
+    public async Task<IActionResult> AgregarPieza(int servicioId, int piezaId, int cantidad = 1)
+    {
+        var servicio = await db.Servicios.FindAsync(servicioId);
+        if (servicio is null) return NotFound();
+
+        var pieza = await db.Piezas.FindAsync(piezaId);
+        if (pieza is null || cantidad < 1 || pieza.Cantidad < cantidad)
+        {
+            TempData["Error"] = pieza is null
+                ? "Elige una pieza del inventario."
+                : $"No hay suficientes unidades de {pieza.Nombre} (quedan {pieza.Cantidad}).";
+            return RedirectToAction(nameof(Edit), new { id = servicioId });
+        }
+
+        db.PiezasServicio.Add(new PiezaServicio
+        {
+            ServicioId = servicioId,
+            PiezaId = pieza.Id,
+            Descripcion = pieza.Nombre,
+            Cantidad = cantidad,
+            CostoUnitario = pieza.PrecioCompra,
+            PrecioUnitario = pieza.PrecioVenta
+        });
+        pieza.Cantidad -= cantidad;
+        servicio.CostoRepuestos += pieza.PrecioCompra * cantidad;
+        servicio.PrecioCobrado += pieza.PrecioVenta * cantidad;
+        await db.SaveChangesAsync();
+
+        auditoria.Registrar("Pieza usada en servicio", $"Servicio #{servicioId} ({servicio.ClienteNombre}): {pieza.Nombre} x{cantidad} · quedan {pieza.Cantidad}");
+        TempData["Exito"] = $"{pieza.Nombre} añadida al servicio. Quedan {pieza.Cantidad} en stock" +
+                            (pieza.StockBajo ? " (stock bajo, toca reponer)." : ".");
+        return RedirectToAction(nameof(Edit), new { id = servicioId });
+    }
+
+    /// <summary>Quita una pieza del servicio: vuelve al stock y se restan sus importes.</summary>
+    [HttpPost]
+    public async Task<IActionResult> QuitarPieza(int id)
+    {
+        var usada = await db.PiezasServicio.Include(ps => ps.Servicio).FirstOrDefaultAsync(ps => ps.Id == id);
+        if (usada is null) return NotFound();
+
+        if (usada.PiezaId is { } idPieza && await db.Piezas.FindAsync(idPieza) is { } pieza)
+            pieza.Cantidad += usada.Cantidad;
+
+        var servicio = usada.Servicio;
+        servicio.CostoRepuestos = Math.Max(0, servicio.CostoRepuestos - usada.CostoTotal);
+        servicio.PrecioCobrado = Math.Max(0, servicio.PrecioCobrado - usada.PrecioTotal);
+        db.PiezasServicio.Remove(usada);
+        await db.SaveChangesAsync();
+
+        auditoria.Registrar("Pieza quitada de servicio", $"Servicio #{servicio.Id}: {usada.Descripcion} x{usada.Cantidad} devuelta al stock");
+        TempData["Exito"] = $"{usada.Descripcion} quitada del servicio y devuelta al stock.";
+        return RedirectToAction(nameof(Edit), new { id = servicio.Id });
     }
 
     [HttpPost]
@@ -80,6 +140,7 @@ public class ServiciosController(TallerContext db, Auditoria auditoria) : Contro
         if (!ModelState.IsValid)
         {
             await CargarClientesAsync();
+            datos.Piezas = await db.PiezasServicio.AsNoTracking().Where(ps => ps.ServicioId == id).ToListAsync();
             return View(datos);
         }
 
@@ -139,8 +200,12 @@ public class ServiciosController(TallerContext db, Auditoria auditoria) : Contro
         s.ClienteTelefono ??= cliente.Telefono;
     }
 
-    private async Task CargarClientesAsync() =>
+    /// <summary>Listas para los selectores del formulario: clientes y piezas con stock.</summary>
+    private async Task CargarClientesAsync()
+    {
         ViewBag.Clientes = await ClientesService.ListaParaSelectorAsync(db);
+        ViewBag.PiezasConStock = await PiezasService.ConStockAsync(db);
+    }
 
     /// <summary>Al entregar se registra la fecha de entrega (inicio de la garantía).</summary>
     private static void Normalizar(ServicioReparacion s)

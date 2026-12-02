@@ -1,12 +1,16 @@
 @model List<Laptop>
 @{
-    ViewData["Title"] = "Inventario";
+    ViewData["Title"] = "Laptops";
     var estado = ViewBag.Estado as EstadoLaptop?;
+    var fotos = (Dictionary<int, int>)ViewBag.FotosPrincipales;
 }
 
-<div class="d-flex justify-content-between align-items-center mb-3">
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
     <h1 class="h3 mb-0">Inventario de laptops</h1>
-    <a asp-action="Create" class="btn btn-primary">@Iconos.Mas Registrar compra</a>
+    <div class="d-flex gap-2">
+        <a asp-action="Catalogo" class="btn btn-outline-primary">@Iconos.Tienda Catálogo en venta</a>
+        <a asp-action="Create" class="btn btn-primary">@Iconos.Mas Registrar compra</a>
+    </div>
 </div>
 
 <form method="get" class="row g-2 mb-3">
@@ -52,8 +56,20 @@
                 {
                     <tr>
                         <td>
-                            <a asp-action="Details" asp-route-id="@l.Id" class="fw-semibold">@l.Descripcion</a>
-                            <div class="small text-secondary">@(l.NumeroSerie ?? "sin serie")</div>
+                            <div class="d-flex align-items-center gap-2">
+                                @if (fotos.TryGetValue(l.Id, out var idFoto))
+                                {
+                                    <img class="es-mini-lista" src="@Url.Action("Foto", new { id = idFoto })" alt="" loading="lazy" />
+                                }
+                                else
+                                {
+                                    <span class="es-mini-lista es-mini-lista-vacia" title="Sin foto">@Iconos.Camara</span>
+                                }
+                                <div>
+                                    <a asp-action="Details" asp-route-id="@l.Id" class="fw-semibold">@l.Descripcion</a>
+                                    <div class="small text-secondary">@(l.NumeroSerie ?? "sin serie")</div>
+                                </div>
+                            </div>
                         </td>
                         <td class="small">
                             @l.Procesador<br />

@@ -36,6 +36,78 @@
     </div>
 </div>
 
+@{
+    var piezasConStock = ViewBag.PiezasConStock as List<Pieza> ?? [];
+}
+<div class="card mt-3">
+    <div class="card-header">@Iconos.Chip Piezas del inventario usadas en esta reparación</div>
+    <div class="table-responsive">
+        <table class="table align-middle">
+            <thead>
+                <tr><th>Pieza</th><th class="num">Unidades</th><th class="num">Costo</th><th class="num">Se cobra</th><th></th></tr>
+            </thead>
+            <tbody>
+                @if (Model.Piezas.Count == 0)
+                {
+                    <tr><td colspan="5" class="text-secondary">Todavía no se usó ninguna pieza del inventario.</td></tr>
+                }
+                @foreach (var ps in Model.Piezas.OrderBy(p => p.Id))
+                {
+                    <tr>
+                        <td>@ps.Descripcion</td>
+                        <td class="num">@ps.Cantidad</td>
+                        <td class="num">@Ui.Moneda(ps.CostoTotal)</td>
+                        <td class="num">@Ui.Moneda(ps.PrecioTotal)</td>
+                        <td class="text-end">
+                            <form asp-action="QuitarPieza" asp-route-id="@ps.Id" method="post">
+                                <button class="btn btn-sm btn-link text-danger" data-confirmar="¿Quitar esta pieza? Vuelve al stock y se restan sus importes.">Quitar</button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+    <div class="card-body border-top">
+        @if (piezasConStock.Count == 0)
+        {
+            <p class="text-secondary small mb-0">No hay piezas con stock. Regístralas en <a asp-controller="Piezas" asp-action="Index">Piezas</a>.</p>
+        }
+        else
+        {
+            <form asp-action="AgregarPieza" method="post" class="row g-2 align-items-end">
+                <input type="hidden" name="servicioId" value="@Model.Id" />
+                <div class="col-md-8">
+                    <label class="form-label small" for="piezaId">Pieza</label>
+                    <select id="piezaId" name="piezaId" class="form-select" required>
+                        <option value="">— Elige una pieza con stock —</option>
+                        @foreach (var grupo in piezasConStock.GroupBy(p => p.Categoria))
+                        {
+                            <optgroup label="@Ui.TextoPlural(grupo.Key)">
+                                @foreach (var p in grupo)
+                                {
+                                    <option value="@p.Id">@p.Nombre · quedan @p.Cantidad · se cobra @Ui.Moneda(p.PrecioVenta)</option>
+                                }
+                            </optgroup>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label small" for="cantidad">Unidades</label>
+                    <input type="number" id="cantidad" name="cantidad" value="1" min="1" class="form-control" />
+                </div>
+                <div class="col-md-2">
+                    <button class="btn btn-outline-primary w-100">+ Usar pieza</button>
+                </div>
+            </form>
+            <p class="form-text mb-0 mt-2">
+                Al usar una pieza se descuenta del stock, su <strong>precio de compra</strong> se suma a «Costo de repuestos» y su
+                <strong>precio de venta</strong> a «Precio cobrado». Después puedes ajustar el precio cobrado arriba si haces un descuento.
+            </p>
+        }
+    </div>
+</div>
+
 @section Scripts {
     <partial name="_ValidationScriptsPartial" />
 }

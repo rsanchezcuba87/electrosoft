@@ -1,0 +1,21 @@
+@model Pieza
+@{
+    ViewData["Title"] = "Eliminar pieza";
+}
+
+<h1 class="h3 mb-3">Eliminar pieza</h1>
+
+<div class="card">
+    <div class="card-body">
+        <p>¿Seguro que quieres eliminar <strong>@Model.Nombre</strong> del inventario?</p>
+        <p class="text-secondary">
+            @Ui.Texto(Model.Categoria) · @Model.Cantidad ud. en stock ·
+            compra @Ui.Moneda(Model.PrecioCompra) · venta @Ui.Moneda(Model.PrecioVenta).
+            Si solo se vendió o se usó una unidad, mejor usa el botón <strong>−</strong> de la lista.
+        </p>
+        <form asp-action="Delete" asp-route-id="@Model.Id" method="post" class="d-flex gap-2">
+            <button type="submit" class="btn btn-danger">@Iconos.Eliminar Sí, eliminar</button>
+            <a asp-action="Index" asp-route-categoria="@Model.Categoria" class="btn btn-outline-secondary">Cancelar</a>
+        </form>
+    </div>
+</div>
